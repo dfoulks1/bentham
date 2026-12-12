@@ -15,6 +15,14 @@ def _read(p):
 
 
 def snapshot() -> dict:
+    """Read ``/proc`` and find every process under a watched agent.
+
+    A process matches an agent if its ``comm`` or the basename of its first argument equals one of
+    the agent's ``match`` names. The tree below each match is included.
+
+    Returns:
+        ``{pid: {pid, ppid, comm, cmd, root, agent}}`` where ``root`` is the pid of the agent process the tree hangs from.
+    """
     procs = {}
     for d in os.listdir("/proc"):
         if not d.isdigit():
@@ -49,6 +57,12 @@ def snapshot() -> dict:
 
 
 async def run(add, interval: float = 0.5):
+    """Poll :func:`snapshot` and emit ``proc`` ``start`` and ``exit`` events for the difference.
+
+    Args:
+        add: The coroutine that stores an event.
+        interval: Seconds between polls. A process that starts and ends between polls is missed.
+    """
     prev: dict = {}
     while True:
         await asyncio.sleep(interval)

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "bowerbird": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "bowerbird-mcp>=2,<3",
+        "bowerbird-mcp"
+      ]
+    }
+  }
+}

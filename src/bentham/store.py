@@ -9,7 +9,7 @@ import aiosql
 import aiosqlite
 
 from . import rules
-from .paths import db_path, spool_path
+from .config import db_path, spool_path
 
 SQL = Path(__file__).parent / "sql"
 queries = aiosql.from_path(SQL / "queries.sql", "aiosqlite", mandatory_parameters=False)
@@ -17,6 +17,17 @@ SKIP = {"_n"}
 
 
 def summarize(ev: dict) -> str:
+    """Pick the text a person would search for in an event.
+
+    In order: the command, file path, pattern, process command line, strace line, alert message,
+    endpoint or remote address; for token-usage events, ``"<model> in N out N"``.
+
+    Args:
+        ev: The event.
+
+    Returns:
+        At most 300 characters; the empty string if the event has nothing suitable.
+    """
     inp = ev.get("input") or {}
     s = inp.get("command") or inp.get("file_path") or inp.get("pattern") or ev.get("cmd") or ev.get("line") or ev.get("msg") or ev.get("endpoint") or ev.get("remote")
     if not s and ev.get("kind") == "usage":
@@ -25,6 +36,15 @@ def summarize(ev: dict) -> str:
 
 
 def columns(ev: dict) -> dict:
+    """Split an event into the indexed columns of the ``events`` table.
+
+    Args:
+        ev: The event.
+
+    Returns:
+        ``{t, src, kind, agent, tool, session, tool_use_id, pid, ok, ref, rule, severity, summary}``.
+        ``t`` defaults to now; ``ok`` becomes 1 or 0; ``pid`` and ``ref`` are kept only if integers.
+    """
     ok = ev.get("ok")
     pid = ev.get("pid")
     ref = ev.get("ref")
@@ -43,10 +63,32 @@ async def many(gen) -> list:
 
 
 def hydrate(n: int, data: str) -> dict:
+    """Rebuild an event from a database row.
+
+    Args:
+        n: The row's ``n`` (event id).
+        data: The row's JSON ``data``.
+
+    Returns:
+        The event dict with ``_n`` set to ``n``.
+    """
     return {**json.loads(data), "_n": n}
 
 
 class Store:
+    """The database and everything that writes to or reads from it.
+
+    One instance owns one SQLite connection (aiosqlite) for the life of the server. All SQL is in
+    ``sql/queries.sql`` and bound with aiosql; this class adds the event pipeline (:meth:`add`),
+    live publishing to open dashboards, and the spool drain.
+
+    Attributes:
+        path: The database file.
+        conn: The open connection, or ``None`` before :meth:`open`.
+        subs: Queues of connected SSE clients; every stored event is put on each.
+        ctx: The shared rule context.
+        coverage: The hook/transcript cross-check.
+    """
     def __init__(self, path: Path | None = None):
         self.path = Path(path) if path else db_path()
         self.conn: aiosqlite.Connection | None = None
@@ -55,6 +97,11 @@ class Store:
         self.coverage = rules.Coverage()
 
     async def open(self) -> "Store":
+        """Open the database, apply the schema, and return ``self``.
+
+        Creates the file (mode 0600) if it does not exist, turns on WAL journalling and runs
+        ``schema.sql`` (every statement is ``IF NOT EXISTS``, so an existing database is untouched).
+        """
         self.path.parent.mkdir(parents=True, exist_ok=True)
         new = not self.path.exists()
         self.conn = await aiosqlite.connect(self.path)
@@ -68,6 +115,7 @@ class Store:
         return self
 
     async def close(self):
+        """Close the connection. Safe to call when it was never opened."""
         if self.conn:
             await self.conn.close()
 
@@ -103,57 +151,159 @@ class Store:
 
     # ---- reading
     async def get(self, n: int) -> dict | None:
+        """Fetch one event.
+
+        Args:
+            n: The event id.
+
+        Returns:
+            The event with ``_n``, or ``None``.
+        """
         r = await queries.get_event(self.conn, n=n)
         return hydrate(r["n"], r["data"]) if r else None
 
     async def recent(self, limit: int = 500) -> list[dict]:
+        """The newest events, oldest first, for the dashboard's backlog.
+
+        Args:
+            limit: How many to return.
+
+        Returns:
+            Up to ``limit`` events.
+        """
         rows = await many(queries.recent_events(self.conn, limit=limit))
         return [hydrate(r["n"], r["data"]) for r in reversed(rows)]
 
     async def search(self, p: dict, limit: int = 100, offset: int = 0) -> list[dict]:
+        """Search events (see :func:`bentham.search.parse` for ``p``).
+
+        Args:
+            p: Query parameters from :func:`bentham.search.parse`.
+            limit: Page size.
+            offset: Rows to skip.
+
+        Returns:
+            Matching rows as column dicts (not the full event JSON), newest first.
+        """
         rows = await many(queries.search_events(self.conn, **p, limit=limit, offset=offset))
         return [dict(r) for r in rows]
 
     async def export(self, p: dict) -> list[dict]:
+        """Return full events matching ``p``, oldest first, for download.
+
+        Args:
+            p: Query parameters; only ``src``, ``tool_use_id``, ``n_from``, ``n_to`` and ``q`` are used.
+
+        Returns:
+            Events with ``_n``.
+        """
         keys = ("src", "tool_use_id", "n_from", "n_to", "q")
         rows = await many(queries.export_events(self.conn, **{k: p[k] for k in keys}))
         return [hydrate(r["n"], r["data"]) for r in rows]
 
     async def timeseries(self, since, until, bucket, src=None, agent=None) -> list[dict]:
+        """Event counts per time bucket and source.
+
+        Args:
+            since: Start, epoch ms.
+            until: End, epoch ms.
+            bucket: Bucket width, ms.
+            src: Only this source, or ``None``.
+            agent: Only this agent, or ``None``.
+
+        Returns:
+            ``[{ts, src, c}, ...]`` ordered by ``ts``.
+        """
         return [dict(r) for r in await many(queries.timeseries(self.conn, since=since, until=until, bucket=bucket, src=src, agent=agent))]
 
     async def token_series(self, since, until, bucket) -> list[dict]:
+        """Input and output tokens per time bucket and model, from transcript usage events.
+
+        Args:
+            since: Start, epoch ms.
+            until: End, epoch ms.
+            bucket: Bucket width, ms.
+
+        Returns:
+            ``[{ts, model, tok_in, tok_out}, ...]`` ordered by ``ts``.
+        """
         return [dict(r) for r in await many(queries.token_series(self.conn, since=since, until=until, bucket=bucket))]
 
     async def facets(self, since, until) -> dict:
+        """Top values and counts for ``src``, ``tool``, ``agent``, ``rule`` and ``severity``.
+
+        Args:
+            since: Start, epoch ms.
+            until: End, epoch ms.
+
+        Returns:
+            ``{field: [{value, count}, ...]}``, most frequent first.
+        """
         out: dict = {}
         for r in await many(queries.facets(self.conn, since=since, until=until)):
             out.setdefault(r["field"], []).append({"value": r["value"], "count": r["c"]})
         return out
 
     async def count(self) -> int:
+        """Total number of stored events."""
         return await queries.count_events(self.conn)
 
     async def clear(self):
+        """Delete every event. The search index follows through triggers; layout and preferences are kept."""
         await queries.delete_all_events(self.conn)
         await self.conn.commit()
 
     # ---- layout
     async def layout(self) -> list[dict]:
+        """All saved tile layouts.
+
+        Returns:
+            ``[{widget, w, h, pos, collapsed}, ...]`` ordered by ``pos``.
+        """
         return [dict(r) for r in await many(queries.list_layout(self.conn))]
 
     async def save_layout(self, items: list[dict]):
+        """Insert or update tile layouts.
+
+        Values are clamped: ``w`` to 1-12 columns, ``h`` to 60-4000 px, ``pos`` to 0-10000 (defaulting to the item's index in the list).
+
+        Args:
+            items: Dicts with ``widget`` (required) and optional ``w``, ``h``, ``pos``, ``collapsed``.
+        """
         now = int(time.time() * 1000)
         for i, it in enumerate(items):
             await queries.upsert_layout(self.conn, widget=str(it["widget"])[:120], w=_int(it.get("w"), 1, 12), h=_int(it.get("h"), 60, 4000), pos=_int(it.get("pos"), 0, 10_000) if it.get("pos") is not None else i, collapsed=int(bool(it.get("collapsed"))), updated=now)
         await self.conn.commit()
 
+    async def get_pref(self, name: str) -> str | None:
+        """Read a UI preference (stored in the ``meta`` table as ``pref.<name>``); ``None`` if never set."""
+        return await queries.get_meta(self.conn, key=f"pref.{name}")
+
+    async def set_pref(self, name: str, value: str) -> None:
+        """Store a UI preference. Callers validate the value."""
+        await queries.set_meta(self.conn, key=f"pref.{name}", value=value)
+        await self.conn.commit()
+
     async def reset_layout(self):
+        """Delete every saved tile layout; the dashboard returns to its defaults."""
         await queries.clear_layout(self.conn)
         await self.conn.commit()
 
     # ---- spool: hook.py appends lines here, we drain them into the database
     async def drain_spool(self, path: Path | None = None) -> int:
+        """Load new lines from the hook spool into the database.
+
+        Reads from the offset saved in ``meta`` (``spool_offset``), stops before a line that is still
+        being written, stores each complete line through :meth:`add`, and saves the new offset. If the
+        file shrank (truncated or replaced) it starts again from the beginning. Lines that are not JSON
+        objects are skipped.
+
+        Args:
+            path: The spool file; defaults to the configured one.
+
+        Returns:
+            The number of events stored.
+        """
         f = Path(path) if path else spool_path()
         try:
             size = f.stat().st_size

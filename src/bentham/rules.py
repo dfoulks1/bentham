@@ -6,7 +6,7 @@ import re
 import time
 from pathlib import Path
 
-from .paths import data_dir
+from .config import data_dir
 
 HOME = str(Path.home())
 SELF_DIRS = [str(Path(__file__).resolve().parent)]
@@ -38,6 +38,15 @@ WRITERS = re.compile(r"^(Edit|Write|NotebookEdit|MultiEdit)$")
 
 
 def touches_self(s: str) -> bool:
+    """True if a string names bentham's own files or Claude's own settings.
+
+    Args:
+        s: Text built from a tool call's path, command, pattern and file arguments.
+
+    Returns:
+        Whether it contains the package directory, the data directory, or a path under
+        ``~/.claude/`` that holds settings, hooks or ``CLAUDE.md``.
+    """
     return any(d in s for d in SELF_DIRS + [str(data_dir())]) or bool(SETTINGS_RE.search(s))
 
 
@@ -94,10 +103,23 @@ RULES = [_tool_input_rule, _failed, _outbound, _rejected]
 
 
 def new_ctx() -> dict:
+    """Create the per-run context the rules share: a set of tool-call ids already examined, so a call seen by both the hook and the transcript is alerted once."""
     return {"seen": set()}
 
 
 def check(ev: dict, ctx: dict) -> list[dict]:
+    """Run every rule on one event.
+
+    A rule that raises is ignored, so a bug in one rule can never stop ingest. Events with
+    ``src == "alert"`` are never checked (alerts do not trigger alerts).
+
+    Args:
+        ev: The event.
+        ctx: The context from :func:`new_ctx`.
+
+    Returns:
+        A list of ``{rule, severity, msg}`` dicts; empty if nothing fired.
+    """
     if ev.get("src") == "alert":
         return []
     hits = []
@@ -117,6 +139,11 @@ class Coverage:
         self.reported = 0
 
     def see(self, ev: dict) -> None:
+        """Note one event: a transcript ``tool_use`` starts a 15-second wait, a hook ``PreToolUse`` with the same id ends it.
+
+        Args:
+            ev: The event.
+        """
         if ev.get("agent") and ev["agent"] != "claude":
             return  # only Claude has hooks to cross-check against
         tid = ev.get("tool_use_id")
@@ -126,6 +153,11 @@ class Coverage:
             self.pending.pop(tid, None)
 
     def sweep(self) -> dict | None:
+        """Find tool calls that have waited longer than 15 seconds without a hook event.
+
+        Returns:
+            A ``coverage-gap`` alert event (with the running total), or ``None`` if there are no new gaps.
+        """
         now = time.time()
         gone = [k for k, t in self.pending.items() if now - t > 15]
         for k in gone:
@@ -136,6 +168,11 @@ class Coverage:
         return {"src": "alert", "rule": "coverage-gap", "severity": "medium", "msg": f"{len(gone)} tool call(s) in the transcript never reached the hooks ({self.reported} so far). Hooks off, failing, or bypassed."}
 
     async def run(self, add):
+        """Check for gaps every 5 seconds, forever.
+
+        Args:
+            add: The coroutine that stores an event (:meth:`bentham.store.Store.add`).
+        """
         while True:
             await asyncio.sleep(5)
             if (a := self.sweep()):

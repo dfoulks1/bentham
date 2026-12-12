@@ -39,6 +39,22 @@ def usage_from(text: str):
 
 
 def make_app(agent: str, upstream: str, add) -> Quart:
+    """Build the forwarding app for one proxied agent.
+
+    Every request is forwarded to ``upstream`` unchanged (minus hop-by-hop headers) and the reply is
+    streamed back. Only metadata is recorded, once the reply ends: method, endpoint, model, stream
+    flag, status, duration, time to first byte, and token counts and speed when the reply carries them.
+    Request and reply bodies and the ``Authorization`` header are never stored. An unreachable
+    upstream gives the client a 502 and an ``llm`` ``error`` event.
+
+    Args:
+        agent: The agent name recorded on each event.
+        upstream: Base URL of the real server.
+        add: The coroutine that stores an event.
+
+    Returns:
+        A Quart app; serve it on the agent's proxy port.
+    """
     app = Quart(f"proxy-{agent}")
     client = httpx.AsyncClient(base_url=upstream, timeout=None)
 

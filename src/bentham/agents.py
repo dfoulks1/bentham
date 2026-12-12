@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from .paths import agents_path
+from .config import agents_path
 
 DEFAULTS = {
     "claude": {"enabled": True, "match": ["claude"]},
@@ -15,6 +15,17 @@ _cache: dict = {"key": None, "data": DEFAULTS}
 
 
 def load() -> dict:
+    """Return the agent table: built-in defaults merged with ``agents.json``.
+
+    The file is re-read only when its modification time changes, so editing it takes effect
+    within a poll interval and no restart is needed. A missing or unreadable file means defaults.
+    Per-agent keys override the default's; the nested ``proxy`` dict is merged key by key. An
+    agent that appears only in the file is added as defined there.
+
+    Returns:
+        ``{agent_name: {"enabled": bool, "match": [process names], ...}}``. Kiro entries carry
+        ``sessions`` (a directory); proxied agents carry ``proxy`` (``listen`` port and ``upstream`` URL).
+    """
     f = agents_path()
     try:
         key = (str(f), f.stat().st_mtime_ns)
@@ -38,4 +49,10 @@ def load() -> dict:
 
 
 def enabled() -> list[tuple[str, dict]]:
+    """List the agents that are switched on.
+
+    Returns:
+        ``[(name, config), ...]`` for every agent whose ``enabled`` is true. The process
+        collector uses it to decide which process trees to follow.
+    """
     return [(k, a) for k, a in load().items() if a.get("enabled")]

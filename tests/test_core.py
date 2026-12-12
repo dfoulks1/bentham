@@ -64,9 +64,10 @@ async def test_hook_to_database(store, tmp_path):
     cli.install_hook()
     env = {**os.environ, "BENTHAM_SPOOL": str(tmp_path / "s.jsonl")}
     h = {"hook_event_name": "PreToolUse", "session_id": "s", "cwd": "/p", "tool_name": "Write", "tool_use_id": "t9", "tool_input": {"file_path": "/p/a", "content": "BODY", "note": "--token hunter2"}}
-    subprocess.run(cli.HOOK.split(), input=json.dumps(h), text=True, env=env, check=True)
-    subprocess.run(cli.HOOK.split(), input="not json", text=True, env=env, check=True)  # garbage in: still exit 0
-    assert await store.drain_spool(tmp_path / "s.jsonl") == 1
+    subprocess.run(cli.hook_command(), shell=True, input=json.dumps(h), text=True, env=env, check=True)
+    subprocess.run(cli.hook_command(), shell=True, input="not json", text=True, env=env, check=True)  # garbage in: still exit 0
+    from bentham import config
+    assert await store.drain_spool(config.spool_path()) == 1  # enable bakes BENTHAM_SPOOL into the command, so it wins over the process env
     ev = await store.get(1)
     assert ev["tool"] == "Write" and "content" not in ev["input"] and "hunter2" not in json.dumps(ev)
 
@@ -77,9 +78,10 @@ async def test_http_api(tmp_path):
     c = app.test_client()
     async with app.app_context():
         await app.store.add({"src": "hook", "kind": "PreToolUse", "tool": "Bash", "tool_use_id": "z", "input": {"command": "ls"}})
-    r = await c.put("/api/layout", json=[{"widget": "Tools", "w": 2, "h": 400}])
+    H = {"X-Bentham": "1"}
+    r = await c.put("/api/layout", json=[{"widget": "Tools", "w": 2, "h": 400}], headers=H)
     assert r.status_code == 200 and (await r.get_json())[0]["h"] == 400
-    assert (await c.put("/api/layout", json={"bad": 1})).status_code == 400
+    assert (await c.put("/api/layout", json={"bad": 1}, headers=H)).status_code == 400
     assert (await (await c.get("/api/search?q=tool:Bash")).get_json())["rows"][0]["tool"] == "Bash"
     assert (await c.get("/event/1")).status_code == 200 and (await c.get("/event/99")).status_code == 404
     assert (await c.get("/export?format=csv")).status_code == 200

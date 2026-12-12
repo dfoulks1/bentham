@@ -16,6 +16,15 @@ def _ms(ts):
 
 
 async def run(add):
+    """Follow the newest Claude Code transcript under ``~/.claude/projects`` and emit events.
+
+    For each assistant message: a ``transcript`` ``tool_use`` event per tool call (input redacted by
+    :func:`bentham.redact.safe_input`) and one ``usage`` event with the token counts. Starts at the
+    end of the file, so only new activity appears. The transcript's own timestamp is used for ``t``.
+
+    Args:
+        add: The coroutine that stores an event.
+    """
     async def on_lines(lines, path):
         for o in lines or []:
             m = o.get("message")

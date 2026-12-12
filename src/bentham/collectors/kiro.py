@@ -19,6 +19,16 @@ def _cwd(jsonl: Path):
 
 
 async def run(add):
+    """Follow the newest Kiro CLI session file and emit ``tool_use`` and ``tool_result`` events.
+
+    Active only while the ``kiro`` agent is enabled in ``agents.json``. Kiro's tool names are mapped
+    to Claude's (``shell`` becomes ``Bash`` and so on) so the alert rules apply; the original is kept in
+    ``tool_raw`` and the model's stated reason in ``purpose``. The session's working directory is read
+    from the sibling ``.json`` file.
+
+    Args:
+        add: The coroutine that stores an event.
+    """
     cwd = None
 
     def find():

@@ -7,3 +7,5 @@ dist/
 *.db-wal
 *.db-shm
 spool.jsonl
+.env
+.bower/
