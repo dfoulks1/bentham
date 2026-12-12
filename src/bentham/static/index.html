@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>bentham</title>
+<link rel=stylesheet href="/style.css">
+<header>
+  <h1 id=conn class=off><span class=dot></span>bentham</h1><span id=state>connecting…</span>
+  <div class=controls>
+    <select id=agentsel title="Show one agent only"><option value="">all agents</option></select>
+    <input id=filter placeholder="Filter rows…  ( / )" autocomplete=off>
+    <button id=pause>Pause</button><button id=clear title="Empty every tile (the log is kept)">Clear view</button>
+    <button id=fold title="Collapse all tiles">Collapse all</button><button id=unfold>Expand all</button><button id=resetlayout title="Restore the default tile order">Reset layout</button>
+    <div id=exp><button id=expbtn>Export ▾</button><div id=expmenu>
+      <label>Format</label><select id=xf><option value=jsonl>JSON Lines</option><option value=json>JSON array</option><option value=csv>CSV</option></select>
+      <label>Source</label><select id=xs><option value="">everything</option><option>hook</option><option>transcript</option><option>proc</option><option>net</option><option>alert</option><option>strace</option><option>otlp</option></select>
+      <label><input type=checkbox id=xq style="width:auto"> only rows matching the filter</label>
+      <p style="margin:10px 0 0"><button id=xgo style="width:100%">Download</button></p>
+      <p class=dimtxt style="margin:8px 0 0;font-size:11px">The log holds redacted data only. OTLP bodies are stored as received.</p></div></div>
+  </div>
+</header>
+<nav id=tabs></nav>
+<div id=stats></div>
+<div id=grid></div>
+<div id=modal><aside id=drawer><div class=bar2><b id=dtitle>Event</b><span class=sp></span><button id=dprev title="Earlier row (↓)">▲</button><button id=dnext title="Later row (↑)">▼</button><button id=dcopy>Copy</button><a id=dperm target=_blank><button>Open page ↗</button></a><button id=dclose>✕</button></div><div id=dbody class=report></div></aside></div>
+<script type=module>
+import { series } from '/panels/_series.js';
+import { spark } from '/panels/_chart.js';
+import { loadEvent, loadRelated, reportHtml } from '/report.js';
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
+
+// ---- tiles
+const stats = { tools: 0, bg: 0, files: 0, out: 0, alerts: { high: 0, medium: 0 }, gaps: 0 };
+const TILES = [['rate', 'Events / s'], ['tools', 'Tool calls'], ['bg', 'Background'], ['procs', 'Processes'], ['alerts', 'Alerts (high / med)'], ['gaps', 'Coverage gaps'], ['files', 'File touches'], ['out', 'Output tokens']];
+$('stats').innerHTML = TILES.map(([k, l]) => `<div class=tile id=t-${k}><div class=k>${l}</div><div class=v>–</div><div class=sp></div></div>`).join('');
+const setTile = (k, v, warn, sp = '') => { const t = $('t-' + k); t.children[1].textContent = v; t.children[2].innerHTML = sp; t.classList.toggle('warn', !!warn); };
+
+// ---- panels (a panel file may export one panel or an array of them)
+const panels = [], collapsed = new Set(JSON.parse(localStorage.getItem('cm.collapsed') || '[]'));
+const loaded = [];
+for (const f of await (await fetch('/panels.json')).json()) {
+  try { const m = (await import('/panels/' + f)).default; loaded.push(...(Array.isArray(m) ? m : [m])); } catch (e) { console.error('panel', f, e); }
+}
+loaded.sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
+for (const m of loaded) {
+  const sec = document.createElement('section'); sec.dataset.size = m.size || 's';
+  sec.innerHTML = `<h2><span class=t1>${m.title}</span><span class=n>0</span></h2><div class=body><div class=empty>waiting for events…</div></div>`;
+  if (collapsed.has(m.title)) sec.classList.add('collapsed');
+  sec.querySelector('h2').onclick = () => { sec.classList.toggle('collapsed'); sec.classList.contains('collapsed') ? collapsed.add(m.title) : collapsed.delete(m.title); localStorage.setItem('cm.collapsed', JSON.stringify([...collapsed])); };
+  $('grid').append(sec);
+  const body = sec.querySelector('.body'); try { m.render?.(body); } catch (e) { console.error(m.title, e); }
+  panels.push({ m, body, sec, n: sec.querySelector('.n') });
+}
+{ const saved = JSON.parse(localStorage.getItem('cm.order') || '[]'); // a saved layout wins; tiles it has never seen keep their default place at the end
+  saved.map((t) => panels.find((p) => p.m.title === t)).filter(Boolean).forEach((p) => $('grid').append(p.sec)); }
+$('fold').onclick = () => panels.forEach((p) => { p.sec.classList.add('collapsed'); collapsed.add(p.m.title); localStorage.setItem('cm.collapsed', JSON.stringify([...collapsed])); });
+$('unfold').onclick = () => panels.forEach((p) => { p.sec.classList.remove('collapsed'); collapsed.clear(); localStorage.setItem('cm.collapsed', '[]'); });
+
+// ---- tabs: Overview shows every tile; a group tab shows the tiles of one topic together
+const GROUP_ORDER = ['Tokens', 'Security', 'Activity'];
+const groups = [...new Set(panels.map((p) => p.m.group || 'Other'))].sort((x, y) => (GROUP_ORDER.indexOf(x) + 1 || 99) - (GROUP_ORDER.indexOf(y) + 1 || 99));
+const views = [['all', 'Overview'], ...groups.map((g) => ['g:' + g, g])];
+$('tabs').innerHTML = views.map(([k, l], i) => `<button data-k="${k}" title="key ${i + 1}">${l}</button>`).join('');
+const groupOf = (p) => 'g:' + (p.m.group || 'Other');
+function show(k) {
+  if (!views.some(([v]) => v === k)) k = 'all';
+  $('grid').dataset.view = k; history.replaceState(null, '', k === 'all' ? location.pathname + location.search : `#${k.replace(':', '-')}`);
+  panels.forEach((p) => p.sec.classList.toggle('active', k === 'all' || groupOf(p) === k));
+  $('tabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.k === k));
+}
+$('tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.k); };
+show(location.hash.startsWith('#g-') ? 'g:' + decodeURIComponent(location.hash.slice(3)) : 'all');
+
+// ---- drag a tile by its header to reorder; the order is remembered
+const saveOrder = () => localStorage.setItem('cm.order', JSON.stringify([...$('grid').children].map((s) => s.querySelector('.t1').textContent)));
+let dragging = null;
+for (const p of panels) {
+  const h2 = p.sec.querySelector('h2'); h2.draggable = true;
+  h2.addEventListener('dragstart', (e) => { dragging = p.sec; p.sec.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', p.m.title); });
+  h2.addEventListener('dragend', () => { p.sec.classList.remove('dragging'); document.querySelectorAll('.dropbefore,.dropafter').forEach((x) => x.classList.remove('dropbefore', 'dropafter')); dragging = null; });
+  p.sec.addEventListener('dragover', (e) => { if (!dragging || dragging === p.sec) return; e.preventDefault(); const r = p.sec.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2 && e.clientY > r.top || e.clientY > r.top + r.height * 0.7; p.sec.classList.toggle('dropafter', after); p.sec.classList.toggle('dropbefore', !after); });
+  p.sec.addEventListener('dragleave', () => p.sec.classList.remove('dropbefore', 'dropafter'));
+  p.sec.addEventListener('drop', (e) => { if (!dragging) return; e.preventDefault(); const after = p.sec.classList.contains('dropafter'); p.sec.classList.remove('dropbefore', 'dropafter'); after ? p.sec.after(dragging) : p.sec.before(dragging); saveOrder(); });
+}
+$('resetlayout').onclick = () => { localStorage.removeItem('cm.order'); [...panels].sort((a, b) => (a.m.order ?? 50) - (b.m.order ?? 50)).forEach((p) => $('grid').append(p.sec)); };
+
+// ---- agent filter: options appear as agents show up in the log
+const seenAgents = new Set(['claude']); const sel0 = $('agentsel');
+const addAgent = (a) => { if (a && !seenAgents.has(a)) seenAgents.add(a); sel0.innerHTML = '<option value="">all agents</option>' + [...seenAgents].map((x) => `<option>${x}</option>`).join(''); sel0.value = document.body.dataset.agent || ''; };
+const agentCss = document.head.appendChild(document.createElement('style'));
+addAgent();
+sel0.onchange = () => { document.body.dataset.agent = sel0.value; agentCss.textContent = sel0.value ? `.row:not([data-agent="${CSS.escape(sel0.value)}"]){display:none}` : ''; };
+// ---- filter, pause, clear
+document.body.dataset.filter = '';
+const applyFilter = () => { const q = document.body.dataset.filter; for (const r of document.querySelectorAll('.row')) r.classList.toggle('hide', !!q && !r.textContent.toLowerCase().includes(q)); };
+$('filter').oninput = (e) => { document.body.dataset.filter = e.target.value.toLowerCase(); applyFilter(); };
+let paused = false; const queue = [];
+$('pause').onclick = () => { paused = !paused; $('pause').classList.toggle('on', paused); $('pause').textContent = paused ? `Resume (${queue.length})` : 'Pause'; if (!paused) queue.splice(0).forEach(dispatch); };
+$('clear').onclick = () => panels.forEach((p) => { if (p.body.querySelector('.row')) { p.body.querySelectorAll('.row').forEach((r) => r.remove()); p.body.dataset.count = 0; p.n.textContent = 0; } });
+
+// ---- export
+$('expbtn').onclick = () => $('expmenu').classList.toggle('open');
+$('xgo').onclick = () => { const q = new URLSearchParams({ format: $('xf').value }); if ($('xs').value) q.set('src', $('xs').value); if ($('xq').checked && $('filter').value) q.set('q', $('filter').value); location.href = '/export?' + q; $('expmenu').classList.remove('open'); };
+document.addEventListener('click', (e) => { if (!e.target.closest('#exp')) $('expmenu').classList.remove('open'); });
+
+// ---- drawer: select a row for the expanded report
+let sel = null, curEv = null;
+async function openEvent(n, row) {
+  sel?.classList.remove('sel'); sel = row || document.querySelector(`.row[data-n="${n}"]`);
+  if (sel) { // go to the page (tile) the row lives on, highlight it, then open the modal
+    const pn = panels.find((p) => p.body.contains(sel)); if (pn && $('grid').dataset.view !== 'all' && $('grid').dataset.view !== groupOf(pn)) show(groupOf(pn)); else if (pn && $('grid').dataset.view === 'all') show(groupOf(pn));
+    sel.classList.add('sel'); sel.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  $('modal').classList.add('open'); $('dtitle').textContent = `Event #${n}`; $('dperm').href = `/inspect.html#${n}`;
+  try { curEv = await loadEvent(n); $('dbody').innerHTML = reportHtml(curEv); $('dtitle').textContent = `#${n} · ${curEv.tool ?? curEv.kind ?? curEv.src}`; $('dbody').innerHTML = reportHtml(curEv, await loadRelated(curEv)); }
+  catch (e) { $('dbody').textContent = String(e.message); }
+}
+const closeDrawer = () => { $('modal').classList.remove('open'); };  // the row stays highlighted on its page
+$('modal').addEventListener('mousedown', (e) => { if (e.target === $('modal')) closeDrawer(); });
+const step = (dir) => { if (!sel) return; sel.classList.remove('sel'); let r = sel; do { r = dir > 0 ? r.nextElementSibling : r.previousElementSibling; } while (r && (!r.dataset.n || r.classList.contains('hide'))); if (r) openEvent(r.dataset.n, r); else sel.classList.add('sel'); };
+$('grid').addEventListener('click', (e) => { const r = e.target.closest('.row[data-n]'); if (r) openEvent(r.dataset.n, r); });
+$('dbody').addEventListener('click', (e) => { const a = e.target.closest('a.rel'); if (a) { e.preventDefault(); openEvent(a.dataset.n); } });
+$('dclose').onclick = closeDrawer; $('dprev').onclick = () => step(1); $('dnext').onclick = () => step(-1);
+$('dcopy').onclick = () => navigator.clipboard.writeText(JSON.stringify(curEv, null, 2));
+
+addEventListener('keydown', (e) => {
+  const typing = document.activeElement.tagName === 'INPUT';
+  if (e.key === 'Escape') { if ($('modal').classList.contains('open')) closeDrawer(); else { $('filter').value = ''; $('filter').oninput({ target: $('filter') }); $('filter').blur(); } return; }
+  if ($('modal').classList.contains('open') && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'j' || e.key === 'k')) { e.preventDefault(); step(e.key === 'ArrowDown' || e.key === 'j' ? 1 : -1); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); $('filter').focus(); }
+  else if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); step(1); } else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); step(-1); }
+  else { const i = Number(e.key) - 1; if (i >= 0 && i < views.length) show(views[i][0]); }
+});
+
+// ---- events
+function dispatch(ev) {
+  if (ev.agent && !seenAgents.has(ev.agent)) addAgent(ev.agent);
+  series.add(ev); window.__cur = ev;
+  if (ev.src === 'hook' && ev.kind === 'PreToolUse') { stats.tools++; if (ev.input?.run_in_background) stats.bg++; if (['Read', 'Edit', 'Write', 'NotebookEdit', 'MultiEdit'].includes(ev.tool)) stats.files++; }
+  if (ev.src === 'transcript' && ev.kind === 'usage') stats.out += ev.out || 0;
+  if (ev.src === 'alert') { if (ev.severity === 'high') stats.alerts.high++; if (ev.severity === 'medium') stats.alerts.medium++; if (ev.rule === 'coverage-gap') stats.gaps++; }
+  for (const p of panels) {
+    try { p.m.onEvent?.(ev, p.body, p.sec); } catch (err) { console.error(p.m.title, err); }
+    const n = p.body.dataset.count || 0; if (p.n.textContent != n) p.n.textContent = n;
+  }
+  window.__cur = null;
+  if (document.body.dataset.filter) applyFilter();
+}
+setInterval(() => {
+  const s = series, ev = s.rate(s.events).map((c) => c / 5), now5 = ev.slice(-2).reduce((a, b) => a + b, 0) / 2;
+  setTile('rate', now5.toFixed(1), false, spark(ev, 'var(--blue)')); setTile('tools', fmt(stats.tools), false, spark(s.rate(s.tools), 'var(--purple)'));
+  setTile('bg', stats.bg, stats.bg > 0); setTile('procs', s.alive.size, false, spark(s.aliveOverTime(), 'var(--green)'));
+  setTile('alerts', `${stats.alerts.high} / ${stats.alerts.medium}`, stats.alerts.high > 0); setTile('gaps', stats.gaps, stats.gaps > 0);
+  setTile('files', fmt(stats.files)); setTile('out', fmt(stats.out), false, spark(s.usage.slice(-30).map((p) => p.out), 'var(--cyan)'));
+}, 1000);
+
+if (location.search.includes('once')) { // snapshot mode (tests, screenshots): replay the log and stop
+  $('state').textContent = 'snapshot';
+  for (const block of (await (await fetch('/events?once=1')).text()).split('\n\n')) if (block.startsWith('data: ')) dispatch(JSON.parse(block.slice(6)));
+  const o = new URLSearchParams(location.search).get('open'); if (o) await openEvent(o); // deep link: /?once&open=<n>
+} else {
+  const es = new EventSource('/events');
+  es.onopen = () => { $('conn').className = 'live'; $('state').textContent = 'live'; };
+  es.onerror = () => { $('conn').className = 'off'; $('state').textContent = 'disconnected, retrying…'; };
+  es.onmessage = (e) => { const ev = JSON.parse(e.data); if (paused) { queue.push(ev); $('pause').textContent = `Resume (${queue.length})`; } else dispatch(ev); };
+}
+</script>
+</html>

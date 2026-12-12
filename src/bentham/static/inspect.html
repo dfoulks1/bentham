@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>event · bentham</title>
+<link rel=stylesheet href="/style.css">
+<body class=inspect>
+<header><h1><a href="/" style="color:inherit;text-decoration:none">bentham</a></h1><span id=state class=dimtxt></span>
+<div class=controls><button id=prev>◀ Earlier</button><button id=next>Later ▶</button><button id=copy>Copy JSON</button><a id=dl><button>Download</button></a></div></header>
+<main id=out class=report style="max-width:980px;margin:0 auto;padding:20px"></main>
+<script type=module>
+import { loadEvent, loadRelated, reportHtml } from '/report.js';
+const out = document.getElementById('out'); let cur = null;
+async function show() {
+  const n = Number(location.hash.slice(1)); if (!n) { out.textContent = 'Use inspect.html#<event number>.'; return; }
+  try { cur = await loadEvent(n); out.innerHTML = reportHtml(cur); out.innerHTML = reportHtml(cur, await loadRelated(cur)); document.title = `#${n} ${cur.tool ?? cur.kind ?? cur.src} · bentham`; document.getElementById('dl').href = `/event/${n}`; document.getElementById('dl').download = `event-${n}.json`; }
+  catch (e) { out.textContent = String(e.message); }
+}
+const go = (d) => { location.hash = String(Math.max(1, Number(location.hash.slice(1)) + d)); };
+prev.onclick = () => go(-1); next.onclick = () => go(1);
+copy.onclick = () => navigator.clipboard.writeText(JSON.stringify(cur, null, 2));
+out.onclick = (e) => { const a = e.target.closest('a.rel'); if (a) { e.preventDefault(); location.hash = a.dataset.n; } };
+addEventListener('hashchange', show); addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+show();
+</script>
+</html>
