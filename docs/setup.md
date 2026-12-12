@@ -21,7 +21,7 @@ Details that matter:
 - `--dry-run` prints the diff and changes nothing.
 - The file is rewritten as 2-space JSON, so it may be reformatted. Settings that are not plain JSON are refused.
 - Hooks and environment variables load at session start: restart Claude Code after `enable` or `disable`.
-- `stop` checks the pid really is `monitor.js` before signalling it.
+- `stop` checks the pid really is a bentham server before signalling it.
 
 ## Choosing agents
 
@@ -49,7 +49,7 @@ Limits:
 
 ### agents.json
 
-Per-agent overrides, merged over the defaults in `agents.js`. Fields: `enabled`, `match` (process names to watch), `sessions` (Kiro's session folder), `proxy` (`listen` port and `upstream` URL). A custom agent can be defined here too. Example:
+Per-agent overrides, merged over the defaults in `agents.py`. Fields: `enabled`, `match` (process names to watch), `sessions` (Kiro's session folder), `proxy` (`listen` port and `upstream` URL). A custom agent can be defined here too. Example:
 
 ```json
 { "kiro": { "enabled": true, "match": ["kiro-cli", "kiro-cli-chat"] },
@@ -63,8 +63,8 @@ Skip this if you use `bentham enable`. It adds the tool-call, file and API-reque
 ```json
 {
   "hooks": {
-    "PreToolUse":  [{ "matcher": "", "hooks": [{ "type": "command", "command": "/path/to/bentham/hook/hook.js" }] }],
-    "PostToolUse": [{ "matcher": "", "hooks": [{ "type": "command", "command": "/path/to/bentham/hook/hook.js" }] }]
+    "PreToolUse":  [{ "matcher": "", "hooks": [{ "type": "command", "command": "python3 /path/to/data-dir/hook/hook.py" }] }],
+    "PostToolUse": [{ "matcher": "", "hooks": [{ "type": "command", "command": "python3 /path/to/data-dir/hook/hook.py" }] }]
   },
   "env": {
     "CLAUDE_CODE_ENABLE_TELEMETRY": "1",

@@ -34,7 +34,7 @@ Rules are pattern matching and will miss things and flag harmless ones. Kiro's t
 
 ## What gets redacted
 
-`redact.js` runs before anything is written:
+`redact.py` runs before anything is written:
 
 - command arguments after `--token`, tokens that start `s.` (20 or more characters), `ENC[...]` blobs, and `password=`, `secret=`, `api_key=`, `token=` values become `[REDACTED]`;
 - strings are cut to 400 characters;

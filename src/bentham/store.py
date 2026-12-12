@@ -152,7 +152,7 @@ class Store:
         await queries.clear_layout(self.conn)
         await self.conn.commit()
 
-    # ---- spool: hook.js appends lines here, we drain them into the database
+    # ---- spool: hook.py appends lines here, we drain them into the database
     async def drain_spool(self, path: Path | None = None) -> int:
         f = Path(path) if path else spool_path()
         try:

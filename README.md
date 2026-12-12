@@ -20,7 +20,7 @@ bentham status
 
 Open `http://127.0.0.1:7777`. Restart Claude Code after the first `enable`. `bentham down` undoes it. Run `bentham --help` for every command. Without the wrapper, `node monitor.js` starts the server alone.
 
-Requirements: Node 18 or later, Python 3 for the wrapper, Linux (the process and network collectors read `/proc`), a browser.
+Requirements: Python 3.10 or later, Linux (the process and network collectors read `/proc`), a browser.
 
 ## What is where
 
@@ -30,11 +30,11 @@ bentham/
   monitor.js            server: tails events.jsonl, runs collectors and rules, serves the page, receives OTLP
   rules.js              alert rules (edit to add your own)
   agents.js             which agents are watched; agents.json overrides the defaults
-  hook.js               Claude Code hook command
-  redact.js             strips secrets before anything is logged
+  hook/hook.py          Claude Code hook command (stdlib only)
+  redact.py             strips secrets before anything is logged
   report.js             the expanded report for one event
   index.html style.css inspect.html    the dashboard and the standalone event page
-  collectors/           procs.js net.js transcript.js kiro.js proxy.js strace.sh
+  collectors/           procs.py net.py transcript.py kiro.py proxy.py strace.sh
   panels/               one file per tile (or group of tiles)
   docs/                 the pages below
   events.jsonl          the log (created on first run, mode 0600, never served)

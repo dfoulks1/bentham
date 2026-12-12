@@ -1,4 +1,4 @@
-"""Strip anything that could be a secret before it reaches the database or the page. hook/redact.js is the Node twin: keep them in step (tests/test_redact.py checks both)."""
+"""Strip anything that could be a secret before it reaches the database or the page."""
 import re
 
 PATTERNS = [re.compile(r"(--?token[= ]+)\S+", re.I), re.compile(r"\bs\.[A-Za-z0-9]{20,}\b"), re.compile(r"\bENC\[[^\]]*\]?"), re.compile(r"(password|secret|api[_-]?key|token)=\S+", re.I)]

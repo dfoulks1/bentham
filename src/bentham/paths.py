@@ -15,7 +15,7 @@ def db_path() -> Path:
 
 
 def spool_path() -> Path:
-    """hook.js appends here; the server drains it into the database. Same default as hook.js."""
+    """hook.py appends here; the server drains it into the database."""
     return Path(os.environ.get("BENTHAM_SPOOL") or data_dir() / "spool.jsonl")
 
 
@@ -24,4 +24,4 @@ def agents_path() -> Path:
 
 
 def hook_dir() -> Path:
-    return data_dir() / "hook"  # enable copies hook.js here so settings.json never points into a uvx cache that can be pruned
+    return data_dir() / "hook"  # enable copies hook.py here so settings.json never points into a uvx cache that can be pruned

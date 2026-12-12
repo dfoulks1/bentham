@@ -28,7 +28,7 @@ from pathlib import Path
 from .paths import agents_path, data_dir, db_path, hook_dir
 
 PKG = Path(__file__).resolve().parent
-HOOK = str(hook_dir() / "hook.js")  # a stable copy: enable installs it, so a pruned uvx cache cannot break the hook
+HOOK = f"{shutil.which('python3') or 'python3'} {hook_dir() / 'hook.py'}"  # a stable copy: enable installs it, so a pruned uvx cache cannot break the hook
 PIDFILE = data_dir() / "monitor.pid"
 OUT = data_dir() / "monitor.out"
 STATE = data_dir() / "enabled.json"  # what enable added or replaced, so disable can undo it exactly
@@ -73,13 +73,15 @@ def save(path: Path, data: dict) -> None:
 
 def ours(entry: dict) -> bool:
     # also matches the pre-package location, so enable replaces an old install instead of duplicating it
-    return any(h.get("command") == HOOK or re.search(r"(claude-monitor|bentham)/(hook/)?hook\.js$", h.get("command", "")) for h in entry.get("hooks", []))
+    return any(h.get("command") == HOOK or re.search(r"(claude-monitor/hook\.js|bentham/hook/hook\.(js|py))$", h.get("command", "")) for h in entry.get("hooks", []))
 
 
 def install_hook() -> None:
     hook_dir().mkdir(parents=True, exist_ok=True, mode=0o700)
-    for f in ("hook.js", "redact.js"):
-        shutil.copy2(PKG / "hook" / f, hook_dir() / f)
+    for src in ("hook/hook.py", "redact.py", "paths.py"):  # all stdlib-only
+        shutil.copy2(PKG / src, hook_dir() / Path(src).name)
+    for stale in ("hook.js", "redact.js"):
+        (hook_dir() / stale).unlink(missing_ok=True)
 
 
 def enabled(settings: dict) -> bool:
@@ -271,8 +273,6 @@ def cmd_status(a) -> None:
         print(f"agent    : {n:9} {'ON ' if (enabled(settings) if n == 'claude' else agent_enabled(n)) else 'off'}")
     db = db_path()
     print(f"database : {db} ({db.stat().st_size if db.exists() else 0} bytes)")
-    if shutil.which("node") is None:
-        print("note     : node not found on PATH. The Claude hook (hook.js) needs Node 18+.")
     if enabled(settings) and not pid:
         print("note     : hooks are on but the monitor is stopped. Events queue in the spool and load when it starts.")
 

@@ -1,6 +1,5 @@
 import json
 import os
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -9,15 +8,6 @@ import pytest
 from bentham import redact, rules, search
 from bentham.app import create_app
 
-HOOK = Path(__file__).parent.parent / "src" / "bentham" / "hook"
-SAMPLES = ["run --token abc123 now", "key=s.ABCDEFGHIJKLMNOPQRSTUV", "ENC[PKCS7,abc]", "password=hunter2 and API_KEY=zzz", "plain text"]
-
-
-@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
-def test_redact_matches_node_twin():
-    js = "const {redact}=require(process.argv[1]+'/redact');console.log(JSON.stringify(JSON.parse(process.argv[2]).map(redact)))"
-    out = subprocess.run(["node", "-e", js, str(HOOK), json.dumps(SAMPLES)], capture_output=True, text=True, check=True).stdout
-    assert json.loads(out) == [redact.redact(s) for s in SAMPLES]
 
 
 def test_safe_input_drops_bodies():
@@ -68,14 +58,17 @@ async def test_spool_drain_and_partial_line(store, tmp_path):
     assert {r["tool"] for r in await store.search(search.parse(""))} >= {"Read", "Edit"}
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
-async def test_hook_to_database(store, tmp_path, monkeypatch):
+async def test_hook_to_database(store, tmp_path):
+    """The real install path: enable copies the hook, a run appends to the spool, the server drains it."""
+    from bentham import cli
+    cli.install_hook()
     env = {**os.environ, "BENTHAM_SPOOL": str(tmp_path / "s.jsonl")}
-    h = {"hook_event_name": "PreToolUse", "session_id": "s", "cwd": "/p", "tool_name": "Write", "tool_use_id": "t9", "tool_input": {"file_path": "/p/a", "content": "BODY"}}
-    subprocess.run(["node", str(HOOK / "hook.js")], input=json.dumps(h), text=True, env=env, check=True)
+    h = {"hook_event_name": "PreToolUse", "session_id": "s", "cwd": "/p", "tool_name": "Write", "tool_use_id": "t9", "tool_input": {"file_path": "/p/a", "content": "BODY", "note": "--token hunter2"}}
+    subprocess.run(cli.HOOK.split(), input=json.dumps(h), text=True, env=env, check=True)
+    subprocess.run(cli.HOOK.split(), input="not json", text=True, env=env, check=True)  # garbage in: still exit 0
     assert await store.drain_spool(tmp_path / "s.jsonl") == 1
     ev = await store.get(1)
-    assert ev["tool"] == "Write" and "content" not in ev["input"]
+    assert ev["tool"] == "Write" and "content" not in ev["input"] and "hunter2" not in json.dumps(ev)
 
 
 async def test_http_api(tmp_path):

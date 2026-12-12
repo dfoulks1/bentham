@@ -74,4 +74,4 @@ Add an entry to `agents.json` (see [setup.md](setup.md#agentsjson)): a name, `ma
 
 ## Add a hook event
 
-`hook.js` handles any hook event whose stdin is JSON, so add `Stop`, `SessionStart` or others to `settings.json` pointing at it. It records `tool`, `input`, `ok` and timing; extend it to capture other fields.
+`hook.py` handles any hook event whose stdin is JSON, so add `Stop`, `SessionStart` or others to `settings.json` pointing at it. It records `tool`, `input`, `ok` and timing; extend it to capture other fields.
