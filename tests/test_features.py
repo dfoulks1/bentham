@@ -114,17 +114,21 @@ def test_docs_sections_and_sources():
 
 
 def test_docs_are_cached_and_rebuild_on_change(tmp_path, monkeypatch):
+    import shutil
+    bundle = tmp_path / "docs"  # a private copy: QA runs this on several Pythons at once, and they must not touch one shared file
+    shutil.copytree(docs.BUNDLE, bundle, ignore=shutil.ignore_patterns(".env", ".bower"))
+    monkeypatch.setattr(docs, "BUNDLE", bundle)
+    monkeypatch.setattr(docs, "_cache", {**docs._cache, "sig": None, "checked": 0.0, "parts": {}, "html": {}, "pages": {}})
     a = docs.build()
     assert docs.build() is a and docs.page("overview") is docs.page("overview")  # same object: no rebuild, no re-render
     tag = docs.etag()
-    page = docs.BUNDLE / "overview.md"
+    page = bundle / "overview.md"
     old = page.stat().st_mtime_ns
     os.utime(page, ns=(old + 10**9, old + 10**9))
     docs._cache["checked"] = 0  # skip the 1 s throttle
     assert docs.etag() != tag
-    os.utime(page, ns=(old, old))
     docs._cache["checked"] = 0
-    docs.build()
+    assert docs.build() is not a  # rebuilt after the change
 
 
 async def test_help_routes_and_etag(client):
@@ -176,3 +180,57 @@ def test_site_nav_lists_every_page():
 
 def test_sphinx_roles_become_plain_code():
     assert docs.fmt_doc("See :func:`bentham.cli.main` and :data:`~x.OPTIONS`.") .strip() == "See `bentham.cli.main` and `x.OPTIONS`."
+
+
+def _bentham(tmp_path, *args, port=None, **env):
+    e = {**os.environ, "BENTHAM_HOME": str(tmp_path / "h"), "HOME": str(tmp_path), **env}
+    e.pop("BENTHAM_DB", None)
+    if port:
+        e["BENTHAM_PORT"] = str(port)
+    return subprocess.run([sys.executable, "-m", "bentham", "--settings", str(tmp_path / "s.json"), *args], capture_output=True, text=True, env=e, timeout=60, check=False)
+
+
+def test_start_on_a_busy_port_fails_plainly_and_leaves_nothing_running(tmp_path):
+    import socket
+    with socket.socket() as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen()
+        port = busy.getsockname()[1]
+        r = _bentham(tmp_path, "start", port=port)
+    assert r.returncode != 0 and "not available" in r.stderr and f"--port {port + 1}" in r.stderr, r.stderr
+    assert "Traceback" not in r.stderr
+    assert "stopped" in _bentham(tmp_path, "status", port=port).stdout  # no half-started server, no stale pid file
+
+
+def test_start_stop_and_enable_twice(tmp_path):
+    import socket
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    try:
+        up = _bentham(tmp_path, "up", port=port)
+        assert up.returncode == 0 and "started pid" in up.stdout, up.stdout + up.stderr
+        assert "no event yet" in _bentham(tmp_path, "status", port=port).stdout  # tells a new user what to do next
+        chk = _bentham(tmp_path, "check", port=port)
+        assert chk.returncode == 0 and "event reached the database" in chk.stdout, chk.stdout + chk.stderr
+        assert "no event yet" in _bentham(tmp_path, "status", port=port).stdout  # a test event is not Claude Code reporting
+        again = _bentham(tmp_path, "up", port=port)
+        assert "already enabled" in again.stdout and "backup" not in again.stdout and "already running" in again.stdout
+        assert len(list(tmp_path.glob("s.json.bak*"))) == 0  # nothing changed, so nothing to back up (and the first enable had no file to save)
+    finally:
+        _bentham(tmp_path, "down", port=port)
+    assert "stopped" in _bentham(tmp_path, "status", port=port).stdout
+
+
+def test_check_says_what_to_do_when_the_chain_is_broken(tmp_path):
+    r = _bentham(tmp_path, "check", port=47001)  # nothing enabled, nothing running
+    assert r.returncode != 0 and "FAIL" in r.stdout and "bentham enable" in r.stderr, r.stdout + r.stderr
+
+
+def test_page_links_work_in_help_and_on_the_site():
+    html, _ = docs.render_html("See [security](security.md#x) and [web](https://x.example/a.md).")
+    assert 'href="/help/security#x"' in html and 'href="https://x.example/a.md"' in html  # only bare page names are rewritten
+    for slug in docs.sections():  # every page link in the pages themselves points at a real page
+        import re
+        for target in re.findall(r"\]\(([a-z][a-z0-9-]*)\.md", docs.build(slug)):
+            assert target in docs.sections(), (slug, target)

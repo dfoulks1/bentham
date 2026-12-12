@@ -17,7 +17,7 @@ okf_version: "0.2"
 * [extending](./extending.md) - Add a tile, an alert rule, a collector or a query.
 * [http api](./http-api.md) - The HTTP endpoints and the rules that protect them.
 * [overview](./overview.md) - What bentham is, what it records, and what it cannot promise.
-* [quickstart](./quickstart.md) - Install, hook up Claude Code, start the server, open the dashboard.
+* [quickstart](./quickstart.md) - From nothing to a working dashboard in five minutes, what to expect, and what to do when it does not work.
 * [security](./security.md) - Alert rules, redaction, and what the guarantee is.
 * [status](./status.md) - What was verified, how, and what was not.
 * [troubleshooting](./troubleshooting.md) - Known limits and symptom-by-symptom checks.

@@ -25,6 +25,10 @@ generated:
 
 | Symptom | Check |
 |---|---|
+| Not sure it works at all | `bentham check` tests the whole chain and says what to run if a link is broken |
+| `bentham: port N is not available` | something else holds the port; `bentham up --port 7778` (it sets Claude Code's telemetry to the same port) |
+| `hooks: no event yet` in `bentham status` | Claude Code was not restarted after `bentham up`, or it reads a different settings file (`bentham enable --settings PATH`) |
+| The dashboard says it is waiting for the first event | the same: restart Claude Code, then run anything in it |
 | Page says `disconnected` | the server is not running or the port differs: `bentham status` |
 | Page loads, no tiles | browser console; `curl localhost:7777/panels.json` should list the panels |
 | Processes tile empty | no process matches an enabled agent's `match` names: `pgrep -a claude`, or edit `agents.json` |

@@ -285,6 +285,10 @@ bentham --docs [SECTION|list]</code></pre>
 <td>prints the effective configuration as a TOML template</td>
 </tr>
 <tr>
+<td><code>check</code></td>
+<td>sends a test event through the installed hook and waits for it to reach the database; prints one <code>ok</code> or <code>FAIL</code> line per link (hook installed, settings point at it, server answering, hook ran, event arrived) and what to run if one fails. The test event is labelled <code>bentham-check</code> and stays in the history</td>
+</tr>
+<tr>
 <td><code>up</code>, <code>down</code></td>
 <td><code>enable</code> + <code>start</code>, or <code>stop</code> + <code>disable</code></td>
 </tr>

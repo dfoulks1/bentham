@@ -9,6 +9,7 @@
     bentham clear                           delete every stored event
     bentham import FILE                     load an old events.jsonl into the database
     bentham setup                           print the effective configuration as a TOML template
+    bentham check                           send a test event through the hook and confirm it reaches the database
     bentham up | down                       enable+start / stop+disable
     bentham --docs [SECTION|list]           print the documentation
 
@@ -27,9 +28,11 @@ import re
 import shlex
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
+import traceback
 import urllib.request
 from pathlib import Path
 
@@ -300,6 +303,10 @@ def cmd_enable(a) -> None:
     if a.dry_run:
         print(diff(before, after))
         return
+    if before == after and state_file().exists():
+        install_hook()  # refresh the copied hook files, nothing else to do
+        print(f"already enabled in {path} (port {port}).")
+        return
     if path.exists():
         bak = path.with_name(f"{path.name}.bak-bentham-{time.strftime('%Y%m%d-%H%M%S')}")
         shutil.copy2(path, bak)
@@ -374,8 +381,9 @@ def saved_port() -> int:
 def cmd_start(a) -> None:
     """``bentham start``: run the server in the background.
 
-    Starts ``python -m bentham serve`` detached, writes the pid file (``<pid> <port>``), waits
-    0.8 s and fails if it already exited (the output file explains why). Warns if the telemetry port
+    Starts ``python -m bentham serve`` detached, writes the pid file (``<pid> <port>``), and waits
+    up to 8 s for the server to answer as that process. If it exits, or the port answers as something
+    else, it fails and prints the end of the output file. Warns if the telemetry port
     in settings.json differs.
 
     Args:
@@ -388,10 +396,23 @@ def cmd_start(a) -> None:
     with open(out_file(), "ab") as out:
         p = subprocess.Popen([sys.executable, "-m", "bentham", "serve", "--port", str(port)], env=os.environ, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
     pidfile().write_text(f"{p.pid} {port}")
-    time.sleep(0.8)
-    if p.poll() is not None:
+    up = False
+    for _ in range(40):  # up to 8 s: answering as the process we started, not as something else that holds the port
+        if p.poll() is not None:
+            break
+        try:
+            up = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/service", timeout=1)).get("pid") == p.pid
+        except (OSError, ValueError):
+            up = False
+        if up:
+            break
+        time.sleep(0.2)
+    if not up:
+        if p.poll() is None:
+            p.kill()
         pidfile().unlink(missing_ok=True)
-        sys.exit(f"monitor exited at once. See {out_file()}")
+        tail = " | ".join(out_file().read_text(errors="replace").strip().splitlines()[-2:])
+        sys.exit(f"bentham did not start on port {port}: {tail}\nFull output: {out_file()}")
     print(f"started pid {p.pid}: http://127.0.0.1:{port}")
     if state_file().exists() and json.loads(state_file().read_text()).get("port") != port:
         print(f"warning: settings point telemetry at port {json.loads(state_file().read_text()).get('port')}. Run: bentham enable --port {port}")
@@ -445,6 +466,32 @@ def cmd_status(a) -> None:
     print(f"config   : {cf if cf.exists() else '(none; defaults and environment)'}")
     if enabled(settings) and not pid:
         print("note     : hooks are on but the monitor is stopped. Events queue in the spool and load when it starts.")
+    last = _last_hook_time()
+    if enabled(settings) and pid:
+        print(f"hooks    : {'last event ' + _ago(last) if last else 'no event yet. Restart Claude Code, then run anything in it.'}")
+    if not enabled(settings) and not pid:
+        print("next     : bentham up")
+
+
+def _last_hook_time() -> int | None:
+    """Epoch ms of the newest real hook event in the database (the ``bentham check`` test event does not count), or ``None``."""
+    import sqlite3
+    if not db_path().exists():
+        return None
+    try:
+        con = sqlite3.connect(f"file:{db_path()}?mode=ro", uri=True)
+        try:
+            return con.execute("SELECT max(t) FROM events WHERE src = 'hook' AND session IS NOT 'bentham-check'").fetchone()[0]
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return None
+
+
+def _ago(t: int) -> str:
+    """``12 s ago``, ``5 min ago`` or ``3 h ago`` for an epoch-ms time."""
+    s = max(0, int(time.time() - t / 1000))
+    return f"{s} s ago" if s < 120 else f"{s // 60} min ago" if s < 7200 else f"{s // 3600} h ago"
 
 
 def _rows(limit: int, after: int = 0) -> list:
@@ -502,6 +549,12 @@ def cmd_serve(a) -> None:
 
     from .app import create_app
     port = effective_port()
+    with socket.socket() as probe:  # a busy port is the commonest first-run failure: say so plainly, before anything starts
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError as e:
+            sys.exit(f"bentham: port {port} is not available ({e.strerror}). Something else is using it. Choose another port: bentham up --port {port + 1}")
     cfg = Config()
     cfg.bind = [f"127.0.0.1:{port}"]
     print(f"bentham on http://127.0.0.1:{port}  (db: {db_path()})", flush=True)
@@ -514,10 +567,58 @@ def cmd_serve(a) -> None:
             loop.add_signal_handler(sig, app.stop_event.set)
         await serve(app, cfg, shutdown_trigger=app.stop_event.wait)
 
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except Exception:
+        traceback.print_exc()
+        sys.stderr.flush()
+        os._exit(1)  # a crashed server must not linger on a database thread and look alive
     if app.restart:
         print("restarting", flush=True)
         os.execv(sys.executable, [sys.executable, "-m", "bentham", "serve", "--port", str(port)])
+
+
+def cmd_check(a) -> None:
+    """``bentham check``: prove the wiring works without waiting for Claude Code.
+
+    Sends one test event through the installed hook (the same command Claude Code runs) and waits for it to
+    appear in the database through the spool and the server. Prints one line per link in the chain and,
+    for the first one that fails, what to do. The test event is labelled ``bentham-check`` and stays in the history.
+
+    Args:
+        a: The parsed arguments (``settings``).
+
+    Raises:
+        SystemExit: A link failed (exit status 1).
+    """
+    def step(ok: bool, good: str, bad: str, fix: str) -> None:
+        print(f"{'ok  ' if ok else 'FAIL'} {good if ok else bad}")
+        if not ok:
+            sys.exit(f"     {fix}")
+
+    hook = hook_dir() / "hook.py"
+    step(hook.exists(), f"hook installed ({hook})", "the hook is not installed", "Run: bentham enable")
+    step(enabled(load(a.settings)), f"Claude Code settings point at it ({a.settings})", f"{a.settings} does not call the hook", "Run: bentham enable, then restart Claude Code")
+    port = saved_port() or effective_port()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        urllib.request.urlopen(f"{base}/api/service", timeout=2).read()
+        answering = True
+    except OSError:
+        answering = False
+    step(answering, f"server answering ({base})", f"nothing is answering on {base}", "Run: bentham start")
+    tid = f"check-{int(time.time() * 1000)}"
+    ev = json.dumps({"hook_event_name": "PreToolUse", "session_id": "bentham-check", "cwd": str(Path.home()), "tool_name": "Bash", "tool_use_id": tid, "tool_input": {"command": "echo bentham check"}})
+    t0 = time.time()
+    r = subprocess.run(hook_command(), shell=True, input=ev, capture_output=True, text=True, timeout=30, check=False)
+    step(r.returncode == 0, "hook ran", f"the hook exited {r.returncode}: {(r.stderr or r.stdout).strip()[-200:]}", f"Run it by hand to see why: {hook_command()}")
+    found = False
+    while time.time() - t0 < 6 and not found:  # the server drains the spool every 250 ms
+        time.sleep(0.25)
+        rows = json.load(urllib.request.urlopen(f"{base}/api/search?q=session:bentham-check&since=2m", timeout=3))["rows"]
+        found = any(x.get("tool_use_id") == tid for x in rows)
+    step(found, f"event reached the database in {time.time() - t0:.1f} s (hook, spool, server, database)", "the test event never reached the database", f"The server may be reading a different spool. Check: bentham status; spool is {config.spool_path()}")
+    print(f"Everything between Claude Code's hook and this dashboard works. Open {base}, restart Claude Code, and use it:\nthe first real event clears the dashboard's waiting note.")
 
 
 def cmd_setup(_a) -> None:
@@ -594,7 +695,7 @@ def main() -> None:
     shared.add_argument("--config", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     shared.add_argument("--db", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="cmd")
-    for name, fn in (("enable", cmd_enable), ("disable", cmd_disable), ("start", cmd_start), ("stop", cmd_stop), ("restart", None), ("status", cmd_status), ("logs", cmd_logs), ("clear", cmd_clear), ("serve", cmd_serve), ("setup", cmd_setup), ("import", cmd_import), ("up", None), ("down", None)):
+    for name, fn in (("enable", cmd_enable), ("disable", cmd_disable), ("start", cmd_start), ("stop", cmd_stop), ("restart", None), ("status", cmd_status), ("logs", cmd_logs), ("clear", cmd_clear), ("serve", cmd_serve), ("setup", cmd_setup), ("check", cmd_check), ("import", cmd_import), ("up", None), ("down", None)):
         p = sub.add_parser(name, parents=[shared])
         p.set_defaults(fn=fn)
         if name in ("enable", "start", "restart", "up", "serve"):
@@ -614,7 +715,7 @@ def main() -> None:
         if a.docs:
             return cmd_docs(a.docs)
         if not a.cmd:
-            ap.error("a command is required (or --docs)")
+            ap.error("a command is required. New here? Run `bentham up`, or `bentham --docs quickstart`")
         if a.cmd == "restart":
             cmd_stop()
             cmd_start(a)

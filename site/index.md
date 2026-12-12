@@ -14,7 +14,7 @@
 uvx bentham up      # enable the Claude Code hook and start the dashboard
 ```
 
-Then open `http://127.0.0.1:7777` and restart Claude Code. `uvx bentham down` undoes it.
+Then run `uvx bentham check` to confirm it works, open `http://127.0.0.1:7777`, and restart Claude Code. `uvx bentham down` undoes it.
 
 <div class="users row g-3 my-4" markdown="1">
 <div class="col-md-4"><div class="card p-3"><h3>Watch</h3><p>Tool calls, files touched, processes, network connections and token use, from hooks, the transcript, <code>/proc</code> and OpenTelemetry. Stored in SQLite.</p></div></div>

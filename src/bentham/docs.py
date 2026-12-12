@@ -381,7 +381,9 @@ def render_html(md: str) -> tuple[str, list[dict]]:
     import markdown
 
     m = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"], extension_configs={"toc": {"toc_depth": "1-3"}})
-    return m.convert(md), m.toc_tokens  # type: ignore[attr-defined]  # added by the toc extension
+    out = m.convert(md)
+    out = re.sub(r'href="([a-z][a-z0-9-]*)\.md(#[^"]*)?"', r'href="/help/\1\2"', out)  # a page link in the Markdown ("security.md") is a Help URL here
+    return out, m.toc_tokens  # type: ignore[attr-defined]  # added by the toc extension
 
 
 def html(section: str | None = None) -> tuple[str, list[dict]]:

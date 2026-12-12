@@ -419,6 +419,11 @@
     </li>
   
     <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_checka-none">cmd_check(a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
       <a class="nav-link py-1 px-0" href="#cmd_setup_a-none">cmd_setup(_a) -&gt; None</a>
       
     </li>
@@ -1209,6 +1214,7 @@ bentham logs [-n N] [-f]                show (and follow) recent events from the
 bentham clear                           delete every stored event
 bentham import FILE                     load an old events.jsonl into the database
 bentham setup                           print the effective configuration as a TOML template
+bentham check                           send a test event through the hook and confirm it reaches the database
 bentham up | down                       enable+start / stop+disable
 bentham --docs [SECTION|list]           print the documentation</code></pre>
 <p>Global flags (before or after the command):
@@ -1329,8 +1335,9 @@ claude-monitor entry, never duplicating) and save what was replaced in <code>ena
 <p>The port the background server was started on (from the pid file), else <code>effective_port</code>.</p>
 <h3 id="cmd_starta-none"><code>cmd_start(a) -&gt; None</code><a class="headerlink" href="#cmd_starta-none" title="Link to this section">#</a></h3>
 <p><code>bentham start</code>: run the server in the background.</p>
-<p>Starts <code>python -m bentham serve</code> detached, writes the pid file (<code>&lt;pid&gt; &lt;port&gt;</code>), waits
-0.8 s and fails if it already exited (the output file explains why). Warns if the telemetry port
+<p>Starts <code>python -m bentham serve</code> detached, writes the pid file (<code>&lt;pid&gt; &lt;port&gt;</code>), and waits
+up to 8 s for the server to answer as that process. If it exits, or the port answers as something
+else, it fails and prints the end of the output file. Warns if the telemetry port
 in settings.json differs.</p>
 <p><strong>Args:</strong></p>
 <ul>
@@ -1368,6 +1375,19 @@ in settings.json differs.</p>
 <p>Run the server in the foreground until it is stopped (Ctrl-C, SIGTERM, or Stop in the web UI).</p>
 <p>A Restart from the web UI ends the server loop and then re-executes this same command in
 the same process (so the pid and the pid file stay valid).</p>
+<h3 id="cmd_checka-none"><code>cmd_check(a) -&gt; None</code><a class="headerlink" href="#cmd_checka-none" title="Link to this section">#</a></h3>
+<p><code>bentham check</code>: prove the wiring works without waiting for Claude Code.</p>
+<p>Sends one test event through the installed hook (the same command Claude Code runs) and waits for it to
+appear in the database through the spool and the server. Prints one line per link in the chain and,
+for the first one that fails, what to do. The test event is labelled <code>bentham-check</code> and stays in the history.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>a</code>: The parsed arguments (<code>settings</code>).</li>
+</ul>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>SystemExit</code>: A link failed (exit status 1).</li>
+</ul>
 <h3 id="cmd_setup_a-none"><code>cmd_setup(_a) -&gt; None</code><a class="headerlink" href="#cmd_setup_a-none" title="Link to this section">#</a></h3>
 <p>Print the effective configuration as a TOML template (see <code>bentham.config.template</code>).</p>
 <h3 id="cmd_docssection-str-none"><code>cmd_docs(section: str) -&gt; None</code><a class="headerlink" href="#cmd_docssection-str-none" title="Link to this section">#</a></h3>

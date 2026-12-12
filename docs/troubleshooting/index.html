@@ -255,6 +255,22 @@
 </thead>
 <tbody>
 <tr>
+<td>Not sure it works at all</td>
+<td><code>bentham check</code> tests the whole chain and says what to run if a link is broken</td>
+</tr>
+<tr>
+<td><code>bentham: port N is not available</code></td>
+<td>something else holds the port; <code>bentham up --port 7778</code> (it sets Claude Code's telemetry to the same port)</td>
+</tr>
+<tr>
+<td><code>hooks: no event yet</code> in <code>bentham status</code></td>
+<td>Claude Code was not restarted after <code>bentham up</code>, or it reads a different settings file (<code>bentham enable --settings PATH</code>)</td>
+</tr>
+<tr>
+<td>The dashboard says it is waiting for the first event</td>
+<td>the same: restart Claude Code, then run anything in it</td>
+</tr>
+<tr>
 <td>Page says <code>disconnected</code></td>
 <td>the server is not running or the port differs: <code>bentham status</code></td>
 </tr>

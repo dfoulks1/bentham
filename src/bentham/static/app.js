@@ -282,7 +282,15 @@ $('svcrestart').onclick = () => control('restart');
 $('svcstop').onclick = () => control('stop');
 
 // ---- events
+let sawAgent = false; // has a hook or transcript event ever arrived? Until then the page shows the welcome note.
+setTimeout(() => { if (!sawAgent) $('welcome').hidden = false; }, 2500); // after the stored events have replayed
+
+/**
+ * Take one event into every counter and panel.
+ * @param {object} ev The event, as stored (see the events documentation).
+ */
 function dispatch(ev) {
+  if (!sawAgent && (ev.src === 'hook' || ev.src === 'transcript') && ev.session !== 'bentham-check') { sawAgent = true; $('welcome').hidden = true; }
   if (ev.agent && !seenAgents.has(ev.agent)) addAgent(ev.agent);
   series.add(ev); window.__cur = ev;
   if (ev.src === 'hook' && ev.kind === 'PreToolUse') { stats.tools++; if (ev.input?.run_in_background) stats.bg++; if (['Read', 'Edit', 'Write', 'NotebookEdit', 'MultiEdit'].includes(ev.tool)) stats.files++; }

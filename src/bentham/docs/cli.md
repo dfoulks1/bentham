@@ -29,6 +29,7 @@ bentham --docs [SECTION|list]
 | `clear` | deletes every event (layout and preferences are kept) |
 | `import FILE` | loads an old `events.jsonl` into an empty database; the line number becomes the event id |
 | `setup` | prints the effective configuration as a TOML template |
+| `check` | sends a test event through the installed hook and waits for it to reach the database; prints one `ok` or `FAIL` line per link (hook installed, settings point at it, server answering, hook ran, event arrived) and what to run if one fails. The test event is labelled `bentham-check` and stays in the history |
 | `up`, `down` | `enable` + `start`, or `stop` + `disable` |
 | `--docs [SECTION]` | prints the documentation; `--docs list` shows the section names |
 

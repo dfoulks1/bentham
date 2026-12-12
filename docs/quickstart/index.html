@@ -208,12 +208,47 @@
             <ul class="nav flex-column docs-toc-list">
   
     <li class="nav-item">
-      <a class="nav-link py-1 px-0" href="#install-and-run">Install and run</a>
+      <a class="nav-link py-1 px-0" href="#before-you-start">Before you start</a>
       
     </li>
   
     <li class="nav-item">
-      <a class="nav-link py-1 px-0" href="#check-it">Check it</a>
+      <a class="nav-link py-1 px-0" href="#what-it-will-change">What it will change</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#step-1-install-and-start">Step 1: install and start</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#step-2-check-that-it-works">Step 2: check that it works</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#step-3-restart-claude-code-and-use-it">Step 3: restart Claude Code and use it</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#step-4-search-what-happened">Step 4: search what happened</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#step-5-write-your-first-alert">Step 5: write your first alert</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#day-to-day">Day to day</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#if-nothing-shows-up">If nothing shows up</a>
       
     </li>
   
@@ -223,7 +258,7 @@
     </li>
   
     <li class="nav-item">
-      <a class="nav-link py-1 px-0" href="#other-agents">Other agents</a>
+      <a class="nav-link py-1 px-0" href="#what-next">What next</a>
       
     </li>
   
@@ -241,23 +276,129 @@
           </nav>
         
         <article><h1 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Link to this section">#</a></h1>
-<h2 id="install-and-run">Install and run<a class="headerlink" href="#install-and-run" title="Link to this section">#</a></h2>
-<p>From a checkout (this is the supported route today):</p>
-<pre class="highlight"><code>uv sync
-uv run bentham up</code></pre>
-<p><code>uv sync</code> creates <code>.venv</code> from <code>uv.lock</code>. Once the package is published to PyPI the same will work with no checkout: <code>uvx bentham up</code>. It is not published yet.</p>
-<p><code>up</code> does two things: <code>enable</code> (adds the hook and the telemetry settings to <code>~/.claude/settings.json</code>, after saving a timestamped backup) and <code>start</code> (runs the server in the background).</p>
-<p>Open <code>http://127.0.0.1:7777</code>.</p>
-<p><strong>Restart Claude Code</strong> after the first <code>enable</code>. Hooks and environment variables are read at session start.</p>
-<h2 id="check-it">Check it<a class="headerlink" href="#check-it" title="Link to this section">#</a></h2>
-<pre class="highlight"><code>bentham status</code></pre>
-<p>shows whether the settings are enabled, whether the server is running and answering, which agents are on, the database path and size, and the config file in use.</p>
+<p>Five minutes from nothing to your first event on screen. You will install Bentham, check that it works without waiting for anything, watch a real Claude Code session, and write your first alert rule.</p>
+<h2 id="before-you-start">Before you start<a class="headerlink" href="#before-you-start" title="Link to this section">#</a></h2>
+<p>You need:</p>
+<ul>
+<li><strong>Linux.</strong> The process and network views read <code>/proc</code>. Other systems are untested.</li>
+<li><strong>Python 3.10 or later</strong> as <code>python3</code> on your <code>PATH</code>. Claude Code runs Bentham's hook with it.</li>
+<li><strong><a href="https://docs.astral.sh/uv/">uv</a></strong>, which runs and installs Bentham.</li>
+<li><strong>Claude Code</strong>, the agent Bentham watches by default (others are optional, see the end).</li>
+<li>A web browser.</li>
+</ul>
+<p>Bentham needs no account, no network and no configuration. Everything stays on your machine.</p>
+<h2 id="what-it-will-change">What it will change<a class="headerlink" href="#what-it-will-change" title="Link to this section">#</a></h2>
+<p>Read this first, because Bentham edits a file you care about. <code>bentham up</code> does these things and nothing else:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+<th>Undone by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adds a hook to <code>PreToolUse</code> and <code>PostToolUse</code></td>
+<td><code>~/.claude/settings.json</code></td>
+<td><code>bentham down</code></td>
+</tr>
+<tr>
+<td>Points Claude Code's telemetry at your own machine (<code>http://127.0.0.1:7777</code>)</td>
+<td>the <code>env</code> block of the same file</td>
+<td><code>bentham down</code></td>
+</tr>
+<tr>
+<td>Copies the hook script</td>
+<td><code>~/.local/share/bentham/hook/</code></td>
+<td>deleting the folder</td>
+</tr>
+<tr>
+<td>Creates a SQLite database of events</td>
+<td><code>~/.local/share/bentham/monitor.db</code></td>
+<td><code>bentham clear</code>, or deleting it</td>
+</tr>
+<tr>
+<td>Starts a server on <code>127.0.0.1:7777</code> (local only)</td>
+<td>a background process</td>
+<td><code>bentham stop</code></td>
+</tr>
+</tbody>
+</table>
+<p>Before it edits <code>settings.json</code> it saves a copy next to it (<code>settings.json.bak-bentham-&lt;time&gt;</code>). If you already export telemetry to somewhere else, Bentham replaces those values while it is on and <code>bentham down</code> puts yours back.</p>
+<p>To see the exact edit first, run <code>bentham enable --dry-run</code>: it prints the difference and changes nothing.</p>
+<p>The hook only appends one line to a file and always exits 0. It cannot block a tool call, and it works while the server is stopped (events wait in a spool file and load when the server starts).</p>
+<h2 id="step-1-install-and-start">Step 1: install and start<a class="headerlink" href="#step-1-install-and-start" title="Link to this section">#</a></h2>
+<pre class="highlight"><code>uvx bentham up</code></pre>
+<blockquote>
+<p>Bentham is not on PyPI yet. Until its first release, run it from a checkout: <code>git clone https://github.com/dfoulks1/bentham &amp;&amp; cd bentham &amp;&amp; uv sync &amp;&amp; uv run bentham up</code>. Every <code>bentham</code> command below works the same either way (in a checkout, put <code>uv run</code> in front).</p>
+</blockquote>
+<p>You should see:</p>
+<pre class="highlight"><code>backup: /home/you/.claude/settings.json.bak-bentham-20261212-150559
+enabled in /home/you/.claude/settings.json (port 7777). Restart Claude Code to pick it up.
+started pid 48213: http://127.0.0.1:7777</code></pre>
+<p>(There is no <code>backup:</code> line if you had no <code>settings.json</code>.) If the port is taken you get a plain message instead, and nothing is left running: pick another, for example <code>bentham up --port 7778</code>.</p>
+<h2 id="step-2-check-that-it-works">Step 2: check that it works<a class="headerlink" href="#step-2-check-that-it-works" title="Link to this section">#</a></h2>
+<pre class="highlight"><code>bentham check</code></pre>
+<p>This sends a test event through the same hook Claude Code will run, and waits for it to arrive. You should see:</p>
+<pre class="highlight"><code>ok   hook installed (/home/you/.local/share/bentham/hook/hook.py)
+ok   Claude Code settings point at it (/home/you/.claude/settings.json)
+ok   server answering (http://127.0.0.1:7777)
+ok   hook ran
+ok   event reached the database in 0.3 s (hook, spool, server, database)
+Everything between Claude Code's hook and this dashboard works. Open http://127.0.0.1:7777</code></pre>
+<p>If a line says <code>FAIL</code>, the line under it says what to run. Fix it, then run <code>bentham check</code> again.</p>
+<p>Now open <strong>http://127.0.0.1:7777</strong>. The page says it is waiting for the first event from Claude Code. That is correct even after <code>bentham check</code>: the test event proves the wiring, but it is not Claude Code. <code>bentham status</code> agrees (<code>hooks: no event yet</code>).</p>
+<h2 id="step-3-restart-claude-code-and-use-it">Step 3: restart Claude Code and use it<a class="headerlink" href="#step-3-restart-claude-code-and-use-it" title="Link to this section">#</a></h2>
+<p>Claude Code reads hooks when a session starts, so <strong>quit it and start a new session</strong>. Ask it for something that uses tools, for example "list the files in this folder and tell me what the biggest one is".</p>
+<p>Within a second or two the waiting note disappears and the page fills in. In your first minute, look at:</p>
+<ul>
+<li><strong>The tiles across the top:</strong> tool calls, alerts, files touched, output tokens, and a rate. They count what has happened since the page opened and since the database began.</li>
+<li><strong>Session audit:</strong> what the agent ran, what it wrote and read, and which hosts its tools contacted, in one place.</li>
+<li><strong>Alerts:</strong> anything the built-in rules flagged. Reading a file that looks like a secret, a <code>git push</code>, or a command that touches Bentham itself will each show here.</li>
+<li><strong>Click any row</strong> to open the full event.</li>
+<li><strong>Tabs</strong> (Overview, Tokens, Security, Activity) group the same tiles by what you are asking.</li>
+<li><strong>The icons</strong> at the top right: search, security rules, theme, help, and the power button for restart and stop. Hover for the name.</li>
+</ul>
+<h2 id="step-4-search-what-happened">Step 4: search what happened<a class="headerlink" href="#step-4-search-what-happened" title="Link to this section">#</a></h2>
+<p>Click the magnifier. Type <code>tool:Bash</code> to see every shell command, <code>severity:high</code> for the serious alerts, or any word to search the text of everything recorded. Click a chip under "Narrow by" to add a filter, and use the time range to widen or narrow the window. The charts follow the same search. See <a href="../events-and-search/">Events, database and search</a> for the query syntax.</p>
+<h2 id="step-5-write-your-first-alert">Step 5: write your first alert<a class="headerlink" href="#step-5-write-your-first-alert" title="Link to this section">#</a></h2>
+<p>Say you never want an agent editing your <code>.env</code> files without you knowing.</p>
+<ol>
+<li>Click the shield icon (Rules).</li>
+<li>Name it <code>no env edits</code>. Watch for <strong>a file being edited</strong>. Match <strong>glob</strong>. Pattern <code>*.env</code>. Level <strong>high</strong>.</li>
+<li>Press the search icon (Try). It runs the rule over your recent tool calls and tells you how many it would have matched, so you know it is not too broad or too narrow. Then press the plus icon to save.</li>
+<li>Ask Claude Code to create a file called <code>/tmp/try/prod.env</code>.</li>
+</ol>
+<p>A high alert named <code>custom:no env edits</code> appears within a second. The rule is live from the next tool call with no restart, and it fires once even though two sources (the hook and the transcript) both see the call. You can also watch for a command (<code>git push</code>, say): choose <strong>a command being run</strong> instead.</p>
+<h2 id="day-to-day">Day to day<a class="headerlink" href="#day-to-day" title="Link to this section">#</a></h2>
+<ul>
+<li><code>bentham status</code> shows what is on, whether the server is answering, and when the hook last reported.</li>
+<li>After a reboot, run <code>bentham start</code>. Nothing is lost while it is stopped: the hook keeps spooling and the server loads the backlog.</li>
+<li>Restart or stop it from the web UI (the power icon) or the terminal (<code>bentham restart</code>, <code>bentham stop</code>).</li>
+<li>The database grows until you run <code>bentham clear</code>. There is no retention setting yet.</li>
+<li>To keep the database somewhere else, see <a href="../configuration/">Configuration</a> (<code>--db</code>, and <code>bentham setup</code> to print your settings).</li>
+</ul>
+<h2 id="if-nothing-shows-up">If nothing shows up<a class="headerlink" href="#if-nothing-shows-up" title="Link to this section">#</a></h2>
+<p>Work down this list. It stops at the first thing that is wrong.</p>
+<ol>
+<li><strong>Run <code>bentham check</code>.</strong> It names the broken link and the fix. If it passes, Bentham works and the problem is Claude Code not calling the hook (steps 2 to 4).</li>
+<li><strong>Did you restart Claude Code?</strong> A session that was open when you ran <code>bentham up</code> never loaded the hook. Quit it and start a new one. <code>bentham status</code> shows <code>hooks: no event yet</code> until the first one arrives.</li>
+<li><strong>Is it the right Claude Code?</strong> Bentham edits <code>~/.claude/settings.json</code>. If you start Claude Code with another settings location, run <code>bentham enable --settings PATH</code>.</li>
+<li><strong>Is the server up?</strong> <code>bentham status</code> should say <code>running</code> and <code>answering</code>. If not, <code>bentham start</code>. If the port is busy it says so: use <code>bentham up --port 7778</code>.</li>
+<li><strong>Tool calls but no tokens or API requests?</strong> Those come from the transcript and Claude Code's telemetry, which need the same restart. Tool calls come first.</li>
+<li><strong>Still stuck?</strong> <code>bentham logs -f</code> follows what the database receives, and <a href="../troubleshooting/">Limits and troubleshooting</a> has a symptom table.</li>
+</ol>
 <h2 id="undo-it">Undo it<a class="headerlink" href="#undo-it" title="Link to this section">#</a></h2>
 <pre class="highlight"><code>bentham down</code></pre>
-<p>stops the server and removes exactly what <code>enable</code> added, restoring any value it replaced. Restart Claude Code afterwards. Your data stays in the data directory until you delete it.</p>
-<h2 id="other-agents">Other agents<a class="headerlink" href="#other-agents" title="Link to this section">#</a></h2>
-<pre class="highlight"><code>bentham enable --kiro --ollama --lmstudio --gpt</code></pre>
-<p>See the command-line section for what each one watches.</p></article>
+<p>This stops the server and removes exactly what <code>up</code> added, restoring any values it replaced. Restart Claude Code afterwards. Your events stay in <code>~/.local/share/bentham</code> until you delete that folder.</p>
+<h2 id="what-next">What next<a class="headerlink" href="#what-next" title="Link to this section">#</a></h2>
+<ul>
+<li><a href="../configuration/">Configuration</a>: the database path, the port, a config file.</li>
+<li><a href="../security/">Alerts, redaction and the guarantee</a>: what the built-in rules catch, what is stored, and what Bentham cannot promise. Read this before you rely on it.</li>
+<li><a href="../cli/">Command line</a> and <a href="../http-api/">HTTP API</a>: everything else.</li>
+<li><strong>Other agents:</strong> <code>bentham enable --kiro --ollama --lmstudio --gpt</code> also watches those. See the command-line section for what each one records.</li>
+</ul></article>
         
           <hr class="my-5">
           <div class="d-flex justify-content-between gap-3">

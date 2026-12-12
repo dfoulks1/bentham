@@ -161,3 +161,4 @@ table.res tr.row{cursor:pointer}table.res tr.row:hover{background:var(--card2)}t
 .rtable code{font:12px var(--mono);word-break:break-all}.acts{white-space:nowrap}
 details summary{cursor:pointer;color:var(--blue);font-size:12px}
 table.res td:nth-child(1),table.res td:nth-child(2),table.res td:nth-child(4){white-space:nowrap}
+#welcome{margin:14px 20px 0;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:8px;background:var(--card);font-size:13px;line-height:1.55}#welcome a{color:var(--blue)}
