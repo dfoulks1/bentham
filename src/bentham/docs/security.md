@@ -54,3 +54,7 @@ Rules are pattern matching and will miss things and flag harmless ones. Kiro's t
 The LLM proxy reads only the request's `model` and `stream` fields and the token counts in the reply. Prompts, replies and `Authorization` headers are not stored. It forwards everything to the upstream unchanged.
 
 This is pattern matching: a secret in an unusual form will get through. Treat the database as sensitive. It is created mode 0600 in a 0700 directory and is never served as a file; its contents are reachable only through the API on `127.0.0.1`, so do not expose the port. OTLP payloads are stored as received; by default Claude Code does not put prompts or tool arguments in telemetry.
+
+## Your own rules
+
+Beyond the built-in rules, you can add rules that fire when an agent runs a command or edits a file you care about (see the Rules page in the web UI, or `GET/POST /api/rules`). A file rule watches edit tools only by default (Edit, Write, NotebookEdit, MultiEdit); set it to any tool and it also fires when a shell command names the path. A call seen by both the hook and the transcript alerts once. Custom rules are advisory like the rest: they report what the sources saw and cannot block a call.

@@ -24,6 +24,11 @@
     download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
     back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
     restart: '<path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    shield: '<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
   };
 

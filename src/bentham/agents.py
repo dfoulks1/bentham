@@ -4,7 +4,7 @@ from pathlib import Path
 
 from .config import agents_path
 
-DEFAULTS = {
+DEFAULTS: dict[str, dict] = {
     "claude": {"enabled": True, "match": ["claude"]},
     "kiro": {"enabled": False, "match": ["kiro", "kiro-cli", "kiro-cli-chat"], "sessions": str(Path.home() / ".kiro" / "sessions" / "cli")},
     "gpt": {"enabled": False, "match": ["chatgpt", "codex"], "proxy": {"listen": 8788, "upstream": "https://api.openai.com"}},
@@ -37,7 +37,7 @@ def load() -> dict:
         user = json.loads(f.read_text())
     except (OSError, ValueError):
         user = {}
-    data = {}
+    data: dict = {}
     for k, d in DEFAULTS.items():
         u = user.get(k) or {}
         data[k] = {**d, **u}

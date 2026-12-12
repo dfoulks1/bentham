@@ -45,3 +45,12 @@ curl -X POST -H 'X-Bentham: 1' -H 'content-type: application/json' \
 ```
 
 Documentation responses carry an `ETag`; send `If-None-Match` to get a `304`.
+
+## Rules
+
+- `GET /api/rules`: `{builtin, custom, hits, days}`.
+- `POST /api/rules`: create a custom rule (`name`, `kind` command or file, `pattern`, optional `match`, `scope`, `severity`, `message`, `enabled`). 201, or 400 with `{error}`.
+- `PUT /api/rules/<id>`, `DELETE /api/rules/<id>`: replace or delete. 404 if unknown.
+- `POST /api/rules/try`: `{rule, sample?}` returns how many of the last 5000 tool calls the rule would match, without saving it.
+
+Writes need the `X-Bentham: 1` header like every other state-changing call. The pages are `/explore` and `/rules`.

@@ -99,3 +99,29 @@ SELECT value FROM meta WHERE key = :key;
 
 -- name: set_meta!
 INSERT INTO meta (key, value) VALUES (:key, :value) ON CONFLICT (key) DO UPDATE SET value = excluded.value;
+
+-- name: list_rules
+SELECT id, name, kind, match, pattern, scope, severity, message, enabled, created, updated FROM custom_rules ORDER BY id;
+
+-- name: get_rule^
+SELECT id, name, kind, match, pattern, scope, severity, message, enabled, created, updated FROM custom_rules WHERE id = :id;
+
+-- name: insert_rule<!
+INSERT INTO custom_rules (name, kind, match, pattern, scope, severity, message, enabled, created, updated)
+VALUES (:name, :kind, :match, :pattern, :scope, :severity, :message, :enabled, :now, :now);
+
+-- name: update_rule!
+UPDATE custom_rules SET name = :name, kind = :kind, match = :match, pattern = :pattern, scope = :scope,
+  severity = :severity, message = :message, enabled = :enabled, updated = :now WHERE id = :id;
+
+-- name: delete_rule!
+DELETE FROM custom_rules WHERE id = :id;
+
+-- name: rule_hits
+-- Alerts per rule since a time: how often each rule has fired, and when last.
+SELECT rule, count(*) AS c, max(t) AS last FROM events WHERE src = 'alert' AND t >= :since GROUP BY rule;
+
+-- name: recent_tool_events
+-- Tool calls (hook and transcript), newest first: the history a rule is tried against before it is saved.
+SELECT n, data FROM events WHERE (src = 'hook' AND kind = 'PreToolUse') OR (src = 'transcript' AND kind = 'tool_use')
+ORDER BY n DESC LIMIT :limit;

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Bentham: search</title>
+<link rel=stylesheet href="/style.css">
+<script src="/theme.js"></script>
+<script src="/icons.js"></script>
+<header>
+  <h1><span class=dot></span><a href="/" style="color:inherit;text-decoration:none">Bentham</a></h1><span id=state>search</span>
+  <div class=controls>
+    <a href="/" title="Dashboard" aria-label="Dashboard"><button class=ib data-icon=grid tabindex=-1></button></a>
+    <a href="/rules" title="Security rules" aria-label="Rules"><button class=ib data-icon=shield tabindex=-1></button></a>
+    <span class=sep></span>
+    <div id=theme class=seg role=radiogroup aria-label="Theme"><button class=ib data-theme=system data-icon=system title="Theme: follow the system" aria-label="System theme"></button><button class=ib data-theme=dark data-icon=moon title="Theme: dark" aria-label="Dark theme"></button><button class=ib data-theme=light data-icon=sun title="Theme: bright" aria-label="Bright theme"></button></div>
+    <a href="/help/events-and-search" title="Search syntax" aria-label="Help"><button class=ib data-icon=help tabindex=-1></button></a>
+  </div>
+</header>
+<main class=page>
+  <form class=bar id=f>
+    <input type=search id=q placeholder="tool:Bash severity:high rm -rf     (field:value, then words)" autocomplete=off autofocus>
+    <select id=since title="Time range"><option value=15m>15 minutes</option><option value=1h selected>1 hour</option><option value=6h>6 hours</option><option value=24h>24 hours</option><option value=7d>7 days</option><option value=30d>30 days</option></select>
+    <button type=submit class=ib data-icon=search title="Search" aria-label="Search"></button>
+  </form>
+  <div class=card><h2>Narrow by</h2><div class=chips id=facets></div></div>
+  <div class=charts>
+    <div class=card><h2>Events over time</h2><svg id=c1 role=img aria-label="Events over time by source"></svg><div class=lg id=l1></div></div>
+    <div class=card><h2>Tokens over time</h2><svg id=c2 role=img aria-label="Input and output tokens over time"></svg><div class=lg id=l2></div></div>
+  </div>
+  <div class=card><h2 id=rh>Results</h2><div style="overflow:auto;max-height:640px"><table class=res><thead><tr><th>Time<th>Source<th>Tool<th>Level<th>Summary</tr></thead><tbody id=rows></tbody></table></div><p class=note id=more></p></div>
+</main>
+<script>BenthamTheme.bind(document.getElementById('theme'));BenthamIcons.hydrate();</script>
+<script type=module src="/explore.js"></script>

@@ -1,0 +1,1384 @@
+
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript · Bentham</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="A local, read-only dashboard for watching AI coding agents: tool calls, files, processes, connections, tokens and alerts.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JavaScript · Bentham">
+  <meta property="og:description" content="A local, read-only dashboard for watching AI coding agents: tool calls, files, processes, connections, tokens and alerts.">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/pygments.css"><link rel="stylesheet" href="../css/custom.css">
+</head>
+<body>
+  
+<nav class="navbar navbar-expand-lg sticky-top site-nav">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold" href="..">
+      <span class="brand-mark me-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 200 200" role="img" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="120.0" cy="120.0" r="98" />
+  <circle cx="120.0" cy="120.0" r="84" />
+  <line x1="204.00" y1="120.00" x2="218.00" y2="120.00" />
+  <line x1="192.75" y1="162.00" x2="204.87" y2="169.00" />
+  <line x1="162.00" y1="192.75" x2="169.00" y2="204.87" />
+  <line x1="120.00" y1="204.00" x2="120.00" y2="218.00" />
+  <line x1="78.00" y1="192.75" x2="71.00" y2="204.87" />
+  <line x1="47.25" y1="162.00" x2="35.13" y2="169.00" />
+  <line x1="36.00" y1="120.00" x2="22.00" y2="120.00" />
+  <line x1="47.25" y1="78.00" x2="35.13" y2="71.00" />
+  <line x1="78.00" y1="47.25" x2="71.00" y2="35.13" />
+  <line x1="120.00" y1="36.00" x2="120.00" y2="22.00" />
+  <line x1="162.00" y1="47.25" x2="169.00" y2="35.13" />
+  <line x1="192.75" y1="78.00" x2="204.87" y2="71.00" />
+  <defs>
+    <clipPath id="rotunda-clip"><circle cx="120.0" cy="120.0" r="83" /></clipPath>
+  </defs>
+  <g clip-path="url(#rotunda-clip)">
+    <path d="M 96 76 C 98 54, 134 52, 144 72" />
+    <path d="M 66 88 C 63 74, 90 70, 122 72 C 152 74, 178 78, 174 90 C 171 99, 156 98, 144 94" />
+    <path d="M 66 88 C 68 99, 82 102, 92 100" />
+    <path d="M 88 94 C 80 110, 78 128, 82 142" />
+    <path d="M 95 98 C 90 114, 88 130, 92 144" />
+    <path d="M 148 92 C 156 108, 158 126, 152 140" />
+    <path d="M 142 96 C 148 112, 148 128, 142 140" />
+    <path d="M 94 98 C 92 124, 102 142, 120 144 C 134 145, 144 130, 144 110" />
+    <path d="M 104 108 A 6.5 6.5 0 1 0 104 107.9 Z" />
+    <path d="M 125 108 A 6.5 6.5 0 1 0 125 107.9 Z" />
+    <path d="M 110.5 107 Q 114.5 104.5 118.5 107" />
+    <path d="M 131.5 107 L 144 104.5" />
+    <path d="M 114.5 108 L 112 120 Q 115 123 118.5 120" />
+    <path d="M 109 129 Q 116 131 123 129" />
+    <path d="M 113 135 Q 117 136 120 135" />
+    <path d="M 100 143 L 110 155 L 120 146 L 130 155 L 138 142" />
+    <path d="M 112 155 L 108 186" />
+    <path d="M 126 155 L 130 186" />
+    <path d="M 119 153 L 119 184" />
+    <path d="M 92 145 L 86 164 L 96 170 L 92 194" />
+    <path d="M 144 143 L 150 162 L 140 168 L 144 194" />
+    <path d="M 88 154 C 66 162, 54 176, 48 196" />
+    <path d="M 150 152 C 172 160, 184 174, 190 196" />
+  </g>
+</svg></span>Bentham
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#site-nav" aria-controls="site-nav"
+            aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="site-nav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        
+          
+            <li class="nav-item">
+              <a class="nav-link "
+                 
+                 href="..">Home</a>
+            </li>
+          
+        
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle "
+                 href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Guide
+              </a>
+              <ul class="dropdown-menu">
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../overview/">Overview</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../quickstart/">Quick start</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../configuration/">Configuration</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../cli/">Command line</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../web-ui/">The web UI</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../events-and-search/">Events, database and search</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../http-api/">HTTP API</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../security/">Alerts, redaction and the guarantee</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../extending/">Extending Bentham</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../troubleshooting/">Limits and troubleshooting</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../status/">Verification status</a>
+                  </li>
+                
+              </ul>
+            </li>
+          
+        
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle active"
+                 href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Reference
+              </a>
+              <ul class="dropdown-menu">
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../configuration-reference/">Configuration reference</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../python/">Python</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item active"
+                       href="./">JavaScript</a>
+                  </li>
+                
+              </ul>
+            </li>
+          
+        
+      </ul>
+      <ul class="navbar-nav">
+        
+          <li class="nav-item">
+            <a class="nav-link" href="https://github.com/dfoulks1/bentham"
+               target="_blank" rel="noopener noreferrer">
+              <i class="bi bi-github"></i> GitHub
+            </a>
+          </li>
+        
+        <li class="nav-item d-flex align-items-center">
+          <button class="btn btn-sm btn-outline-secondary ms-lg-2" id="theme-toggle"
+                  type="button" title="Toggle light/dark" aria-label="Toggle theme">
+            <i class="bi bi-circle-half"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="docs-grid with-toc">
+      
+        <aside class="d-none d-lg-block docs-toc">
+          <div class="position-sticky py-5" style="top: 3.5rem; max-height: calc(100vh - 3.5rem); overflow-y: auto;">
+            <h6 class="text-uppercase small text-body-secondary fw-semibold mb-3">On this page</h6>
+            <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#appjs">app.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#id">$(id)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#apipath-method-get-body">api(path, method = 'GET', body)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#fmtn">fmt(n)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#layoutitem-type">LayoutItem (type)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#loadlayout">loadLayout()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#savelayout">saveLayout()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#applysizep">applySize(p)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#addresizerp">addResizer(p)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#showpauseon">showPause(on)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#durs">dur(s)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#refreshservice">refreshService()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#controlaction">control(action)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#explorejs">explore.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#getjsonurl">getJSON(url)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#htag-attrs-kids">h(tag, attrs = {}, ...kids)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#whent">when(t)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#barssvg-cols-bucket-since-until-colors">bars(svg, cols, bucket, since, until, colors)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#legendel-colors-names">legend(el, colors, names)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#chartfilterq">chartFilter(q)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#run">run()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#facetsfac">facets(fac)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#resultsrows-q">results(rows, q)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#iconsjs">icons.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#svgname-size-16">svg(name, size = 16)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#hydrateroot-document">hydrate(root = document)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panels_chartjs">panels/_chart.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#linechart-series-height-120-unit">lineChart({ series, height = 120, unit = '' })</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#legendseries">legend(series)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#sparkvalues-color-var-blue">spark(values, color = 'var(--blue)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#gauge-value-max-label-sub-color-var-green">gauge({ value, max, label, sub = '', color = 'var(--green)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panels_seriesjs">panels/_series.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#series">series</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#addev">add(ev)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#ratetimes-bucketms-5000-n-60">rate(times, bucketMs = 5000, n = 60)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#aliveovertimebucketms-5000-n-60">aliveOverTime(bucketMs = 5000, n = 60)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panels_utiljs">panels/_util.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#escs">esc(s)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#clockt">clock(t)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#tagsrc">tag(src)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#timet">time(t)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#addrowbody-html-cls-max-400">addRow(body, html, cls = '', max = 400)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#agenttagev">agentTag(ev)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelsalertsjs">panels/alerts.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default">export default</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#oneventev-body">onEvent(ev, body)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelsauditjs">panels/audit.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#barso">bars(o)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#listset-n-12">list(set, n = 12)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default_1">export default</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#renderbody">render(body)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#oneventev">onEvent(ev)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelschartsjs">panels/charts.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#tiletitle-order-html-every-1500-group-tokens">tile(title, order, html, every = 1500, group = 'Tokens')</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default_2">export default</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelsfilesjs">panels/files.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default_3">export default</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#oneventev-body_1">onEvent(ev, body)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelsnetworkjs">panels/network.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default_4">export default</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#oneventev-body_2">onEvent(ev, body)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelsoteljs">panels/otel.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#valv">val(v)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#attrsa">attrs(a = [])</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default_5">export default</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#oneventev-body_3">onEvent(ev, body)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelsprocessesjs">panels/processes.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default_6">export default</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#oneventev-body_4">onEvent(ev, body)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelsrawjs">panels/raw.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default_7">export default</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelstokensjs">panels/tokens.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default_8">export default</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#oneventev-body_5">onEvent(ev, body)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#panelstoolsjs">panels/tools.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#export-default_9">export default</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#oneventev-body_6">onEvent(ev, body)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#reportjs">report.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#prev">pre(v)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#loadeventn">loadEvent(n)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#loadrelatedev">loadRelated(ev)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#summarye">summary(e)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#linee-cur">line(e, cur)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#reporthtmlev-rel-same-near">reportHtml(ev, rel = { same: [], near: [] })</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#rulesjs">rules.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#apipath-method-get-body_1">api(path, method = 'GET', body)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#htag-attrs-kids_1">h(tag, attrs = {}, ...kids)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#ibicon-title-fn">ib(icon, title, fn)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#saytext-cls-note">say(text, cls = 'note')</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#formrule">formRule()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#kindchanged">kindChanged()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#editr">edit(r)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#watchesr">watches(r)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#firedhit">fired(hit)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#load">load()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#sample">sample()</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#themejs">theme.js</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#applymode">apply(mode)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#get">get()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#setmode">set(mode)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#sync">sync()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#bindel">bind(el)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+</ul>
+          </div>
+        </aside>
+      
+      <main class="py-5 docs-content">
+        
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+              <li class="breadcrumb-item"><a href="..">Home</a></li>
+              <li class="breadcrumb-item active" aria-current="page">JavaScript</li>
+            </ol>
+          </nav>
+        
+        <article><h1 id="javascript-reference">JavaScript reference<a class="headerlink" href="#javascript-reference" title="Link to this section">#</a></h1>
+<p>Generated from the JSDoc comments in <code>src/bentham/static</code>. The same text is printed by <code>bentham --docs javascript</code> and shown on the Help page.</p>
+<h2 id="appjs"><code>app.js</code><a class="headerlink" href="#appjs" title="Link to this section">#</a></h2>
+<p>The dashboard: loads the panels, receives the live event stream, and manages the
+layout (order, size, collapsed state), the theme, the export menu, the event drawer and
+the service menu.</p>
+<p>Layout and theme are stored in the database through <code>/api/layout</code> and <code>/api/prefs</code>;
+the old browser-only (localStorage) layout is imported once, then ignored.
+State-changing requests all go through {@link api}, which adds the <code>X-Bentham: 1</code>
+header the server requires (it blocks other web pages from driving the monitor).</p>
+<h3 id="id"><code>$(id)</code><a class="headerlink" href="#id" title="Link to this section">#</a></h3>
+<p>Shorthand for <code>document.getElementById</code>.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>id</code> (<code>string</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>HTMLElement</code></p>
+<h3 id="apipath-method-get-body"><code>api(path, method = 'GET', body)</code><a class="headerlink" href="#apipath-method-get-body" title="Link to this section">#</a></h3>
+<p>Call the server API. Adds the <code>X-Bentham: 1</code> header on every request and JSON-encodes <code>body</code>.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>path</code> (<code>string</code>): URL path, e.g. <code>/api/layout</code>.</li>
+<li><code>[method</code> (<code>string</code>): ='GET']</li>
+<li><code>[body]</code> (<code>object</code>): Sent as JSON.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Promise&lt;Response&gt;</code> The raw response; the caller checks <code>ok</code>.</p>
+<pre class="highlight"><code class="language-js">await api('/api/service', 'POST', { action: 'restart' });</code></pre>
+<h3 id="fmtn"><code>fmt(n)</code><a class="headerlink" href="#fmtn" title="Link to this section">#</a></h3>
+<p>Compact number: 1234 becomes <code>1.2k</code>, 2500000 becomes <code>2.5M</code>.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>n</code> (<code>number</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code></p>
+<h3 id="layoutitem-type"><code>LayoutItem (type)</code><a class="headerlink" href="#layoutitem-type" title="Link to this section">#</a></h3>
+<p>One saved widget, as stored by the server.</p>
+<p><strong>Properties:</strong></p>
+<ul>
+<li><code>widget</code> (<code>string</code>): The panel title.</li>
+<li><code>w</code> (<code>?number</code>): Grid columns spanned, or null for the panel's default width.</li>
+<li><code>h</code> (<code>?number</code>): Body height in pixels, or null for the default.</li>
+<li><code>pos</code> (<code>number</code>): Position in the grid.</li>
+<li><code>collapsed</code> (<code>number</code>): 1 if the tile is folded.</li>
+</ul>
+<h3 id="loadlayout"><code>loadLayout()</code><a class="headerlink" href="#loadlayout" title="Link to this section">#</a></h3>
+<p>Load the saved layout. If the database has none but this browser has the old
+localStorage layout, import it once (and delete the old keys).</p>
+<p><strong>Returns:</strong> <code>Promise&lt;LayoutItem[]&gt;</code></p>
+<h3 id="savelayout"><code>saveLayout()</code><a class="headerlink" href="#savelayout" title="Link to this section">#</a></h3>
+<p>Save the whole layout (order from the DOM, sizes, collapsed state), debounced by 400 ms so a
+drag that fires many updates makes one request.</p>
+<h3 id="applysizep"><code>applySize(p)</code><a class="headerlink" href="#applysizep" title="Link to this section">#</a></h3>
+<p>Apply a panel's saved or dragged size to its elements: <code>p.w</code> as a grid-column span on the
+tile, <code>p.h</code> as the height of its body. <code>null</code> clears the override and the stylesheet default returns.</p>
+<h3 id="addresizerp"><code>addResizer(p)</code><a class="headerlink" href="#addresizerp" title="Link to this section">#</a></h3>
+<p>Add the corner handle that resizes a tile. Width snaps to whole grid columns, height is
+free (60 to 4000 px). The result is saved when the pointer is released. Double-click the
+handle to return the tile to its default size.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>p</code> (<code>object</code>): A panel record from the <code>panels</code> list.</li>
+</ul>
+<h3 id="showpauseon"><code>showPause(on)</code><a class="headerlink" href="#showpauseon" title="Link to this section">#</a></h3>
+<p>Show the pause button's state: a play icon with the number of held events while paused, a pause icon otherwise.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>on</code> (<code>boolean</code>): Whether the stream is paused.</li>
+</ul>
+<h3 id="durs"><code>dur(s)</code><a class="headerlink" href="#durs" title="Link to this section">#</a></h3>
+<p>Format a duration in seconds as <code>1h 02m</code>, <code>5m 03s</code> or <code>42s</code>.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>s</code> (<code>number</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code></p>
+<h3 id="refreshservice"><code>refreshService()</code><a class="headerlink" href="#refreshservice" title="Link to this section">#</a></h3>
+<p>Fill the service menu with the server's pid, version, uptime, event count and database size (from <code>/api/service</code>).</p>
+<h3 id="controlaction"><code>control(action)</code><a class="headerlink" href="#controlaction" title="Link to this section">#</a></h3>
+<p>Ask the server to stop or restart, after a confirmation.
+A stop is final: the page shows how to start it again. A restart waits for the server to come back, then reloads.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>action</code> (<code>'stop'|'restart'</code>)</li>
+</ul>
+<h2 id="explorejs"><code>explore.js</code><a class="headerlink" href="#explorejs" title="Link to this section">#</a></h2>
+<p>The search and charts page (<code>/explore</code>).</p>
+<p>One query string and one time range drive everything on the page: the result table
+(<code>/api/search</code>), the facet chips (<code>/api/facets</code>), and two charts (<code>/api/timeseries</code>,
+<code>/api/tokens</code>). Clicking a facet chip adds <code>field:value</code> to the query. Clicking a result row
+shows the full stored event (<code>/event/&lt;n&gt;</code>). The query and range are kept in the page URL
+(<code>?q=...&amp;since=...</code>) so a search can be bookmarked or shared.</p>
+<p>Charts are plain inline SVG, so the page needs no chart library.</p>
+<h3 id="getjsonurl"><code>getJSON(url)</code><a class="headerlink" href="#getjsonurl" title="Link to this section">#</a></h3>
+<p>Fetch JSON from the server; throws on a non-2xx answer.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>url</code> (<code>string</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>Promise&lt;any&gt;</code></p>
+<h3 id="htag-attrs-kids"><code>h(tag, attrs = {}, ...kids)</code><a class="headerlink" href="#htag-attrs-kids" title="Link to this section">#</a></h3>
+<p>Make a DOM element.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>tag</code> (<code>string</code>)</li>
+<li><code>[attrs]</code> (<code>Object&lt;string,string&gt;</code>): Attributes; <code>text</code> sets textContent (never innerHTML, so event text cannot inject markup).</li>
+<li><code>kids</code> (<code>...Node</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>HTMLElement</code></p>
+<h3 id="whent"><code>when(t)</code><a class="headerlink" href="#whent" title="Link to this section">#</a></h3>
+<p>Format epoch milliseconds as local <code>HH:MM:SS</code> (or with the date when older than a day).</p>
+<h3 id="barssvg-cols-bucket-since-until-colors"><code>bars(svg, cols, bucket, since, until, colors)</code><a class="headerlink" href="#barssvg-cols-bucket-since-until-colors" title="Link to this section">#</a></h3>
+<p>Draw stacked bars into an SVG.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>svg</code> (<code>SVGElement</code>): Target.</li>
+<li><code>bucket</code> (<code>number</code>): Bucket width in ms.</li>
+<li><code>since</code> (<code>number</code>): Window start, ms.</li>
+<li><code>until</code> (<code>number</code>): Window end, ms.</li>
+<li><code>colors</code> (<code>Object&lt;string,string&gt;</code>): Colour per part name.</li>
+</ul>
+<h3 id="legendel-colors-names"><code>legend(el, colors, names)</code><a class="headerlink" href="#legendel-colors-names" title="Link to this section">#</a></h3>
+<p>Rebuild a legend of <code>[name, colour]</code> pairs.</p>
+<h3 id="chartfilterq"><code>chartFilter(q)</code><a class="headerlink" href="#chartfilterq" title="Link to this section">#</a></h3>
+<p>Pull the plain <code>src:</code> and <code>agent:</code> terms out of a query so the time chart can honour them.</p>
+<h3 id="run"><code>run()</code><a class="headerlink" href="#run" title="Link to this section">#</a></h3>
+<p>Run the search and redraw the whole page.</p>
+<p><strong>Returns:</strong> <code>Promise&lt;void&gt;</code></p>
+<h3 id="facetsfac"><code>facets(fac)</code><a class="headerlink" href="#facetsfac" title="Link to this section">#</a></h3>
+<p>Show the facet chips; clicking one adds <code>field:value</code> to the query and searches again.</p>
+<h3 id="resultsrows-q"><code>results(rows, q)</code><a class="headerlink" href="#resultsrows-q" title="Link to this section">#</a></h3>
+<p>Fill the result table; a click on a row toggles the full event under it.</p>
+<h2 id="iconsjs"><code>icons.js</code><a class="headerlink" href="#iconsjs" title="Link to this section">#</a></h2>
+<p>The icon set: small inline SVGs, so the interface needs no icon font and no network.</p>
+<p>Loaded as a classic script on every page. Any element with a <code>data-icon="name"</code> attribute
+gets that icon as its content when {@link BenthamIcons.hydrate} runs (the pages call it once
+on load). Icons draw with <code>currentColor</code>, so they follow the theme and the button's state.
+A button that has only an icon must carry a <code>title</code> (the tooltip) and an <code>aria-label</code>.</p>
+<p>Exposes one global, <code>BenthamIcons</code>, with <code>svg</code>, <code>hydrate</code> and <code>names</code>.</p>
+<h3 id="svgname-size-16"><code>svg(name, size = 16)</code><a class="headerlink" href="#svgname-size-16" title="Link to this section">#</a></h3>
+<p>One icon as an SVG string.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>name</code> (<code>string</code>): A key of {@link BenthamIcons.names}.</li>
+<li><code>[size</code> (<code>number</code>): =16] - Width and height in pixels.</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> SVG markup, or the empty string for an unknown name.</p>
+<h3 id="hydrateroot-document"><code>hydrate(root = document)</code><a class="headerlink" href="#hydrateroot-document" title="Link to this section">#</a></h3>
+<p>Fill every <code>[data-icon]</code> element under <code>root</code> with its icon. Safe to call again: an element is re-filled with the same icon.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>[root</code> (<code>ParentNode</code>): =document]</li>
+</ul>
+<h2 id="panels_chartjs"><code>panels/_chart.js</code><a class="headerlink" href="#panels_chartjs" title="Link to this section">#</a></h2>
+<p>Small SVG chart helpers: line chart, legend, sparkline and gauge. No dependencies; colours come from CSS variables so the charts follow the theme.</p>
+<p>Compact number for axis labels: 1500 becomes <code>1.5k</code>.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>n</code> (<code>number</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code></p>
+<h3 id="linechart-series-height-120-unit"><code>lineChart({ series, height = 120, unit = '' })</code><a class="headerlink" href="#linechart-series-height-120-unit" title="Link to this section">#</a></h3>
+<p>Draw a multi-line chart as an SVG string.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>opts</code> (<code>object</code>)</li>
+<li><code>[opts.height</code> (<code>number</code>): =120] - Chart height in pixels.</li>
+<li><code>[opts.unit</code> (<code>string</code>): =''] - Appended to tooltip values.</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML containing the SVG.</p>
+<h3 id="legendseries"><code>legend(series)</code><a class="headerlink" href="#legendseries" title="Link to this section">#</a></h3>
+<p>Draw the colour key for a chart.</p>
+<p><strong>Returns:</strong> <code>string</code> HTML</p>
+<h3 id="sparkvalues-color-var-blue"><code>spark(values, color = 'var(--blue)</code><a class="headerlink" href="#sparkvalues-color-var-blue" title="Link to this section">#</a></h3>
+<p>Draw a tiny sparkline for a stat tile.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>values</code> (<code>number[]</code>)</li>
+<li><code>[color</code> (<code>string</code>): ='var(--blue)']</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML containing the SVG.</p>
+<h3 id="gauge-value-max-label-sub-color-var-green"><code>gauge({ value, max, label, sub = '', color = 'var(--green)</code><a class="headerlink" href="#gauge-value-max-label-sub-color-var-green" title="Link to this section">#</a></h3>
+<p>Draw a half-circle gauge.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>opts</code> (<code>object</code>)</li>
+<li><code>opts.value</code> (<code>number</code>): Current value.</li>
+<li><code>opts.max</code> (<code>number</code>): Value at which the arc is full.</li>
+<li><code>opts.label</code> (<code>string</code>): Caption above the dial.</li>
+<li><code>[opts.sub</code> (<code>string</code>): =''] - Small text below.</li>
+<li><code>[opts.color</code> (<code>string</code>): ='var(--green)']</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML containing the SVG.</p>
+<h2 id="panels_seriesjs"><code>panels/_series.js</code><a class="headerlink" href="#panels_seriesjs" title="Link to this section">#</a></h2>
+<p>Shared time series, fed by every event, read by the charts and tile sparklines.
+Each array holds at most 20,000 entries; older ones are dropped.</p>
+<h3 id="series"><code>series</code><a class="headerlink" href="#series" title="Link to this section">#</a></h3>
+<p>The shared series store.</p>
+<p><strong>Properties:</strong></p>
+<ul>
+<li><code>events</code> (<code>number[]</code>): Timestamp of every event.</li>
+<li><code>tools</code> (<code>number[]</code>): Timestamp of every tool call (hook <code>PreToolUse</code>).</li>
+<li><code>usage</code> (<code>object[]</code>): One entry per assistant message or LLM request: <code>{t, in, out, cr, cw, cache, toks, agent}</code>.</li>
+<li><code>procs</code> (<code>Array&lt;[number, number]&gt;</code>): <code>[time, processes alive]</code> at each process start or exit.</li>
+<li><code>alive</code> (<code>Set&lt;number&gt;</code>): Pids currently running.</li>
+</ul>
+<h3 id="addev"><code>add(ev)</code><a class="headerlink" href="#addev" title="Link to this section">#</a></h3>
+<p>Record one event in every series it belongs to.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): An event from the stream.</li>
+</ul>
+<h3 id="ratetimes-bucketms-5000-n-60"><code>rate(times, bucketMs = 5000, n = 60)</code><a class="headerlink" href="#ratetimes-bucketms-5000-n-60" title="Link to this section">#</a></h3>
+<p>Count timestamps per bucket for the last <code>n</code> buckets ending now.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>times</code> (<code>number[]</code>): Timestamps, oldest first.</li>
+<li><code>[bucketMs</code> (<code>number</code>): =5000]</li>
+<li><code>[n</code> (<code>number</code>): =60]</li>
+</ul>
+<p><strong>Returns:</strong> <code>number[]</code> <code>n</code> counts, oldest first.</p>
+<h3 id="aliveovertimebucketms-5000-n-60"><code>aliveOverTime(bucketMs = 5000, n = 60)</code><a class="headerlink" href="#aliveovertimebucketms-5000-n-60" title="Link to this section">#</a></h3>
+<p>Number of processes alive at the end of each of the last <code>n</code> buckets.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>[bucketMs</code> (<code>number</code>): =5000]</li>
+<li><code>[n</code> (<code>number</code>): =60]</li>
+</ul>
+<p><strong>Returns:</strong> <code>number[]</code></p>
+<h2 id="panels_utiljs"><code>panels/_util.js</code><a class="headerlink" href="#panels_utiljs" title="Link to this section">#</a></h2>
+<p>Helpers shared by the panels: escaping, timestamps, tags and the row writer.</p>
+<p><strong>Properties:</strong></p>
+<ul>
+<li><code>title</code> (<code>string</code>): Tile heading; also the key its layout is saved under, so renaming a panel forgets its saved size and place.</li>
+<li><code>[group]</code> (<code>string</code>): Tab the tile belongs to (<code>Tokens</code>, <code>Security</code>, <code>Activity</code>, or your own). Default <code>Other</code>.</li>
+<li><code>[order]</code> (<code>number</code>): Sort key for the default order; lower comes first. Default 50.</li>
+<li><code>[size]</code> (<code>'s'|'m'|'l'</code>): Default width: one column, two columns, or the full row. Default <code>s</code>.</li>
+<li><code>[render]</code> (<code>function(HTMLElement): void</code>): Called once with the tile body, to build static content (charts, gauges).</li>
+<li><code>[onEvent]</code> (<code>function(object, HTMLElement, HTMLElement): void</code>): Called for every event with <code>(event, body, section)</code>. Write rows with {@link addRow}.</li>
+</ul>
+<h3 id="escs"><code>esc(s)</code><a class="headerlink" href="#escs" title="Link to this section">#</a></h3>
+<p>Escape <code>&amp;</code>, <code>&lt;</code> and <code>&gt;</code> for safe insertion into HTML. <code>null</code> and <code>undefined</code> become the empty string.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>s</code> (<code>*</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code></p>
+<h3 id="clockt"><code>clock(t)</code><a class="headerlink" href="#clockt" title="Link to this section">#</a></h3>
+<p>Format an epoch-millisecond time as <code>HH:MM:SS</code> in the local zone, 24-hour.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>t</code> (<code>number</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code></p>
+<h3 id="tagsrc"><code>tag(src)</code><a class="headerlink" href="#tagsrc" title="Link to this section">#</a></h3>
+<p>A coloured source label, such as <code>hook</code> or <code>net</code>. The CSS class <code>tag &lt;src&gt;</code> sets the colour.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>src</code> (<code>string</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML</p>
+<h3 id="timet"><code>time(t)</code><a class="headerlink" href="#timet" title="Link to this section">#</a></h3>
+<p>A dimmed timestamp span for the start of a row.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>t</code> (<code>number</code>): Epoch milliseconds.</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML</p>
+<h3 id="addrowbody-html-cls-max-400"><code>addRow(body, html, cls = '', max = 400)</code><a class="headerlink" href="#addrowbody-html-cls-max-400" title="Link to this section">#</a></h3>
+<p>Add one row to a tile body, newest first, and trim the tile to <code>max</code> rows.
+The row carries the current event's id in <code>data-n</code> (so clicking it opens the report drawer) and its agent in <code>data-agent</code>, and is hidden at once if it does not match the active filter.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>body</code> (<code>HTMLElement</code>): The tile body passed to <code>onEvent</code>.</li>
+<li><code>html</code> (<code>string</code>): Row content; escape every value with {@link esc}.</li>
+<li><code>[cls</code> (<code>string</code>): =''] - Extra CSS classes, for example <code>bg</code>, <code>dim</code> or <code>sev-high</code>.</li>
+<li><code>[max</code> (<code>number</code>): =400] - Most rows to keep.</li>
+</ul>
+<h3 id="agenttagev"><code>agentTag(ev)</code><a class="headerlink" href="#agenttagev" title="Link to this section">#</a></h3>
+<p>A tag naming the agent, shown only for agents other than Claude.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): An event.</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML, or the empty string</p>
+<h2 id="panelsalertsjs"><code>panels/alerts.js</code><a class="headerlink" href="#panelsalertsjs" title="Link to this section">#</a></h2>
+<h3 id="export-default"><code>export default</code><a class="headerlink" href="#export-default" title="Link to this section">#</a></h3>
+<p>Alerts: each rule hit stored by the server (<code>src: alert</code>). Select a row to open the triggering event and its neighbours.
+Type: <code>Panel</code></p>
+<h3 id="oneventev-body"><code>onEvent(ev, body)</code><a class="headerlink" href="#oneventev-body" title="Link to this section">#</a></h3>
+<p>Add a row if the event belongs to this tile.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): An event.</li>
+<li><code>body</code> (<code>HTMLElement</code>): The tile body.</li>
+</ul>
+<h2 id="panelsauditjs"><code>panels/audit.js</code><a class="headerlink" href="#panelsauditjs" title="Link to this section">#</a></h2>
+<h3 id="barso"><code>bars(o)</code><a class="headerlink" href="#barso" title="Link to this section">#</a></h3>
+<p>Horizontal bars for the ten largest entries of a count object.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>o</code> (<code>Object&lt;string, number&gt;</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML</p>
+<h3 id="listset-n-12"><code>list(set, n = 12)</code><a class="headerlink" href="#listset-n-12" title="Link to this section">#</a></h3>
+<p>The most recent <code>n</code> members of a set as a list.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>set</code> (<code>Set&lt;string&gt;</code>)</li>
+<li><code>[n</code> (<code>number</code>): =12]</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML</p>
+<h3 id="export-default_1"><code>export default</code><a class="headerlink" href="#export-default_1" title="Link to this section">#</a></h3>
+<p>Session audit: a running tally of what the session did, built from the event stream (tool counts, alerts, files read and written, hosts contacted, source heartbeat). It reports what the sources saw; it cannot prove nothing else happened.
+Type: <code>Panel</code></p>
+<h3 id="renderbody"><code>render(body)</code><a class="headerlink" href="#renderbody" title="Link to this section">#</a></h3>
+<p>Build the tally box and redraw it every 2 seconds.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>body</code> (<code>HTMLElement</code>)</li>
+</ul>
+<h3 id="oneventev"><code>onEvent(ev)</code><a class="headerlink" href="#oneventev" title="Link to this section">#</a></h3>
+<p>Update the tally for one event.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>)</li>
+</ul>
+<h2 id="panelschartsjs"><code>panels/charts.js</code><a class="headerlink" href="#panelschartsjs" title="Link to this section">#</a></h2>
+<h3 id="tiletitle-order-html-every-1500-group-tokens"><code>tile(title, order, html, every = 1500, group = 'Tokens')</code><a class="headerlink" href="#tiletitle-order-html-every-1500-group-tokens" title="Link to this section">#</a></h3>
+<p>Build a chart tile: a panel whose body is redrawn from <code>html()</code> on a timer.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>title</code> (<code>string</code>): Tile heading.</li>
+<li><code>order</code> (<code>number</code>): Sort key.</li>
+<li><code>html</code> (<code>function(): string</code>): Returns the chart markup; called every <code>every</code> ms.</li>
+<li><code>[every</code> (<code>number</code>): =1500] - Redraw interval in milliseconds.</li>
+<li><code>[group</code> (<code>string</code>): ='Tokens'] - Tab.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Panel</code></p>
+<h3 id="export-default_2"><code>export default</code><a class="headerlink" href="#export-default_2" title="Link to this section">#</a></h3>
+<p>A panel is a tile on the dashboard. The loader (<code>app.js</code>) imports every file in <code>panels/</code> that does not start
+with <code>_</code>, and takes its default export (one panel, or an array of them). See the Panel type for the fields.</p>
+<p>The charts: tokens per message, cache size, throughput, two gauges, events per second, and tool calls with processes alive. All read {@link series}.</p>
+<h2 id="panelsfilesjs"><code>panels/files.js</code><a class="headerlink" href="#panelsfilesjs" title="Link to this section">#</a></h2>
+<h3 id="export-default_3"><code>export default</code><a class="headerlink" href="#export-default_3" title="Link to this section">#</a></h3>
+<p>Files: every Read, Edit, Write, NotebookEdit and MultiEdit from the hooks, plus file events from <code>strace.sh</code> if you run it.
+Type: <code>Panel</code></p>
+<h3 id="oneventev-body_1"><code>onEvent(ev, body)</code><a class="headerlink" href="#oneventev-body_1" title="Link to this section">#</a></h3>
+<p>Add a row if the event belongs to this tile.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): An event.</li>
+<li><code>body</code> (<code>HTMLElement</code>): The tile body.</li>
+</ul>
+<h2 id="panelsnetworkjs"><code>panels/network.js</code><a class="headerlink" href="#panelsnetworkjs" title="Link to this section">#</a></h2>
+<h3 id="export-default_4"><code>export default</code><a class="headerlink" href="#export-default_4" title="Link to this section">#</a></h3>
+<p>Network: outbound TCP connections of processes under a watched agent (loopback excluded).
+Type: <code>Panel</code></p>
+<h3 id="oneventev-body_2"><code>onEvent(ev, body)</code><a class="headerlink" href="#oneventev-body_2" title="Link to this section">#</a></h3>
+<p>Add a row if the event belongs to this tile.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): An event.</li>
+<li><code>body</code> (<code>HTMLElement</code>): The tile body.</li>
+</ul>
+<h2 id="panelsoteljs"><code>panels/otel.js</code><a class="headerlink" href="#panelsoteljs" title="Link to this section">#</a></h2>
+<h3 id="valv"><code>val(v)</code><a class="headerlink" href="#valv" title="Link to this section">#</a></h3>
+<p>Read the value out of an OTLP attribute value object (<code>stringValue</code>, <code>intValue</code>, <code>doubleValue</code> or <code>boolValue</code>).</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>v</code> (<code>object</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string|number|boolean|undefined</code></p>
+<h3 id="attrsa"><code>attrs(a = [])</code><a class="headerlink" href="#attrsa" title="Link to this section">#</a></h3>
+<p>Turn an OTLP attribute list into a plain object.</p>
+<p><strong>Returns:</strong> <code>Object&lt;string, *&gt;</code></p>
+<h3 id="export-default_5"><code>export default</code><a class="headerlink" href="#export-default_5" title="Link to this section">#</a></h3>
+<p>API requests: <code>api_request</code> records from the OTLP receiver (model, tokens, time to first token, throughput). Untested against a real payload: attribute names come from the Claude Code docs.
+Type: <code>Panel</code></p>
+<h3 id="oneventev-body_3"><code>onEvent(ev, body)</code><a class="headerlink" href="#oneventev-body_3" title="Link to this section">#</a></h3>
+<p>Add a row if the event belongs to this tile.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): An event.</li>
+<li><code>body</code> (<code>HTMLElement</code>): The tile body.</li>
+</ul>
+<h2 id="panelsprocessesjs"><code>panels/processes.js</code><a class="headerlink" href="#panelsprocessesjs" title="Link to this section">#</a></h2>
+<h3 id="export-default_6"><code>export default</code><a class="headerlink" href="#export-default_6" title="Link to this section">#</a></h3>
+<p>Processes: every process under a watched agent, from <code>/proc</code> polling. Catches what Bash spawned, backgrounded or not.
+Type: <code>Panel</code></p>
+<h3 id="oneventev-body_4"><code>onEvent(ev, body)</code><a class="headerlink" href="#oneventev-body_4" title="Link to this section">#</a></h3>
+<p>Add a row if the event belongs to this tile.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): An event.</li>
+<li><code>body</code> (<code>HTMLElement</code>): The tile body.</li>
+</ul>
+<h2 id="panelsrawjs"><code>panels/raw.js</code><a class="headerlink" href="#panelsrawjs" title="Link to this section">#</a></h2>
+<h3 id="export-default_7"><code>export default</code><a class="headerlink" href="#export-default_7" title="Link to this section">#</a></h3>
+<p>Raw: every event, truncated to 300 characters.
+Type: <code>Panel</code></p>
+<h2 id="panelstokensjs"><code>panels/tokens.js</code><a class="headerlink" href="#panelstokensjs" title="Link to this section">#</a></h2>
+<h3 id="export-default_8"><code>export default</code><a class="headerlink" href="#export-default_8" title="Link to this section">#</a></h3>
+<p>Token log: one row per assistant message (transcript usage) or LLM proxy request. The graphs are separate tiles (<code>charts.js</code>).
+Type: <code>Panel</code></p>
+<h3 id="oneventev-body_5"><code>onEvent(ev, body)</code><a class="headerlink" href="#oneventev-body_5" title="Link to this section">#</a></h3>
+<p>Add a row if the event belongs to this tile.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): An event.</li>
+<li><code>body</code> (<code>HTMLElement</code>): The tile body.</li>
+</ul>
+<h2 id="panelstoolsjs"><code>panels/tools.js</code><a class="headerlink" href="#panelstoolsjs" title="Link to this section">#</a></h2>
+<h3 id="export-default_9"><code>export default</code><a class="headerlink" href="#export-default_9" title="Link to this section">#</a></h3>
+<p>Tool calls: from hooks (<code>PreToolUse</code>) and the transcript. Backgrounded calls are flagged.
+Type: <code>Panel</code></p>
+<h3 id="oneventev-body_6"><code>onEvent(ev, body)</code><a class="headerlink" href="#oneventev-body_6" title="Link to this section">#</a></h3>
+<p>Add a row if the event belongs to this tile.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): An event.</li>
+<li><code>body</code> (<code>HTMLElement</code>): The tile body.</li>
+</ul>
+<h2 id="reportjs"><code>report.js</code><a class="headerlink" href="#reportjs" title="Link to this section">#</a></h2>
+<p>The expanded report for one event: used by the dashboard drawer and by <code>inspect.html</code>.</p>
+<p>Escape <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code> and <code>"</code> for HTML.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>s</code> (<code>*</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code></p>
+<h3 id="prev"><code>pre(v)</code><a class="headerlink" href="#prev" title="Link to this section">#</a></h3>
+<p>A <code>&lt;pre&gt;</code> block for a string or, JSON-formatted, for an object.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>v</code> (<code>string|object</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML</p>
+<h3 id="loadeventn"><code>loadEvent(n)</code><a class="headerlink" href="#loadeventn" title="Link to this section">#</a></h3>
+<p>Fetch one event by id.
+@throws {Error} If the server answers with an error status (for example 404).</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>n</code> (<code>number|string</code>): Event id.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Promise&lt;object&gt;</code> The event, with <code>_n</code>.</p>
+<h3 id="loadrelatedev"><code>loadRelated(ev)</code><a class="headerlink" href="#loadrelatedev" title="Link to this section">#</a></h3>
+<p>Fetch the events related to one: its trigger (for an alert), others with the same <code>tool_use_id</code>, and the four before and after it.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): The event.</li>
+</ul>
+<p><strong>Returns:</strong> <code>Promise&lt;{same: object[], near: object[]</code> &gt;}</p>
+<h3 id="summarye"><code>summary(e)</code><a class="headerlink" href="#summarye" title="Link to this section">#</a></h3>
+<p>One-line summary of an event for the related list: command, path, process command, strace line or token usage.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>e</code> (<code>object</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code></p>
+<h3 id="linee-cur"><code>line(e, cur)</code><a class="headerlink" href="#linee-cur" title="Link to this section">#</a></h3>
+<p>One row of the related-events list, linking to that event.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>e</code> (<code>object</code>): The event to show.</li>
+<li><code>cur</code> (<code>number</code>): The id of the event being reported; its row is highlighted.</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML</p>
+<h3 id="reporthtmlev-rel-same-near"><code>reportHtml(ev, rel = { same: [], near: [] })</code><a class="headerlink" href="#reporthtmlev-rel-same-near" title="Link to this section">#</a></h3>
+<p>Build the report for one event: a facts table (including derived facts such as cache size), the redacted input, any command line, strace line or OTLP body, the related events and the raw JSON.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>ev</code> (<code>object</code>): The event.</li>
+</ul>
+<p><strong>Returns:</strong> <code>string</code> HTML</p>
+<h2 id="rulesjs"><code>rules.js</code><a class="headerlink" href="#rulesjs" title="Link to this section">#</a></h2>
+<p>The security rules page (<code>/rules</code>).</p>
+<p>Lists the built-in rules (read-only, with the patterns they use), the user's own rules, and a form
+to add or edit one. Everything comes from <code>/api/rules</code>; "Try" posts to <code>/api/rules/try</code> to show
+how many recent tool calls a rule would have matched before it is saved.</p>
+<p>All text from the server is inserted with <code>textContent</code>, never <code>innerHTML</code>.</p>
+<h3 id="apipath-method-get-body_1"><code>api(path, method = 'GET', body)</code><a class="headerlink" href="#apipath-method-get-body_1" title="Link to this section">#</a></h3>
+<p>Call the rules API with the header the server's request guard requires on writes.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>path</code> (<code>string</code>)</li>
+<li><code>[method</code> (<code>string</code>): ='GET']</li>
+<li><code>[body]</code> (<code>object</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>Promise&lt;{ok:boolean, data:any</code> &gt;}</p>
+<h3 id="htag-attrs-kids_1"><code>h(tag, attrs = {}, ...kids)</code><a class="headerlink" href="#htag-attrs-kids_1" title="Link to this section">#</a></h3>
+<p>Make an element; <code>text</code> sets textContent.</p>
+<h3 id="ibicon-title-fn"><code>ib(icon, title, fn)</code><a class="headerlink" href="#ibicon-title-fn" title="Link to this section">#</a></h3>
+<p>An icon button.</p>
+<h3 id="saytext-cls-note"><code>say(text, cls = 'note')</code><a class="headerlink" href="#saytext-cls-note" title="Link to this section">#</a></h3>
+<p>Show a status line under the form: <code>cls</code> is <code>ok</code>, <code>err</code> or <code>note</code>.</p>
+<h3 id="formrule"><code>formRule()</code><a class="headerlink" href="#formrule" title="Link to this section">#</a></h3>
+<p>Read the form into a rule object.</p>
+<h3 id="kindchanged"><code>kindChanged()</code><a class="headerlink" href="#kindchanged" title="Link to this section">#</a></h3>
+<p>Refill the Match choices for the chosen kind, and show Which tools only for file rules.</p>
+<h3 id="editr"><code>edit(r)</code><a class="headerlink" href="#editr" title="Link to this section">#</a></h3>
+<p>Put a rule into the form for editing (or clear the form when <code>r</code> is null).</p>
+<h3 id="watchesr"><code>watches(r)</code><a class="headerlink" href="#watchesr" title="Link to this section">#</a></h3>
+<p>Describe what a custom rule watches, in words.</p>
+<h3 id="firedhit"><code>fired(hit)</code><a class="headerlink" href="#firedhit" title="Link to this section">#</a></h3>
+<p>Fired-count cell.</p>
+<h3 id="load"><code>load()</code><a class="headerlink" href="#load" title="Link to this section">#</a></h3>
+<p>Load and draw both tables.</p>
+<h3 id="sample"><code>sample()</code><a class="headerlink" href="#sample" title="Link to this section">#</a></h3>
+<p>Turn the sample box into a request sample: a path if it starts with <code>/</code> or <code>~</code>, else a shell command.</p>
+<h2 id="themejs"><code>theme.js</code><a class="headerlink" href="#themejs" title="Link to this section">#</a></h2>
+<p>Theme handling shared by the dashboard and the help pages.</p>
+<p>Loaded as a classic (blocking) script in the page head, so the theme is applied before
+the first paint and the page never flashes the wrong colours. The choice is cached in
+localStorage for that instant, and stored in the database (<code>/api/prefs</code>) as the source
+of truth, so it follows you across browsers. <code>system</code> removes the override and lets the
+CSS follow the operating system's light/dark setting.</p>
+<p>Exposes one global, <code>BenthamTheme</code>, with <code>get</code>, <code>set</code>, <code>apply</code>, <code>sync</code> and <code>bind</code>.</p>
+<h3 id="applymode"><code>apply(mode)</code><a class="headerlink" href="#applymode" title="Link to this section">#</a></h3>
+<p>Apply a theme to the document without saving it.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>mode</code> (<code>'system'|'dark'|'light'</code>): <code>system</code> clears the override.</li>
+</ul>
+<h3 id="get"><code>get()</code><a class="headerlink" href="#get" title="Link to this section">#</a></h3>
+<p>The cached theme choice.</p>
+<p><strong>Returns:</strong> <code>'system'|'dark'|'light'</code> <code>system</code> if nothing was ever chosen in this browser.</p>
+<h3 id="setmode"><code>set(mode)</code><a class="headerlink" href="#setmode" title="Link to this section">#</a></h3>
+<p>Choose a theme: apply it, cache it, and store it in the database.
+The save is best-effort; the theme still changes if the server is unreachable.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>mode</code> (<code>'system'|'dark'|'light'</code>)</li>
+</ul>
+<p><strong>Returns:</strong> <code>Promise&lt;void&gt;</code></p>
+<h3 id="sync"><code>sync()</code><a class="headerlink" href="#sync" title="Link to this section">#</a></h3>
+<p>Adopt the theme stored in the database, if it differs from the cached one.</p>
+<p><strong>Returns:</strong> <code>Promise&lt;'system'|'dark'|'light'&gt;</code> The theme now in effect.</p>
+<h3 id="bindel"><code>bind(el)</code><a class="headerlink" href="#bindel" title="Link to this section">#</a></h3>
+<p>Wire a theme control: show the current choice, save changes, and adopt the stored one on load.
+Accepts either a container of buttons that each have a <code>data-theme</code> attribute (the icon
+switch in the header) or a <code>&lt;select&gt;</code> whose option values are <code>system</code>, <code>dark</code> and <code>light</code>.</p>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li><code>el</code> (<code>HTMLElement</code>): The container or the select.</li>
+</ul></article>
+        
+          <hr class="my-5">
+          <div class="d-flex justify-content-between gap-3">
+            
+              <a class="btn btn-outline-secondary" href="../python/">&larr; Python</a>
+            
+            
+          </div>
+        
+      </main>
+    </div>
+  </div>
+
+  <footer class="border-top mt-4 py-3">
+    <div class="container-fluid small text-muted d-flex flex-wrap justify-content-between gap-2">
+      <span>Bentham · Apache-2.0 · docs AI-generated, unreviewed</span>
+      <span>Built with MkDocs + Bootstrap 5. <a href="https://github.com/dfoulks1/bentham">Source</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      // Restore saved theme before paint-sensitive work.
+      var root = document.documentElement;
+      var saved = localStorage.getItem('docs-theme');
+      if (saved) root.setAttribute('data-bs-theme', saved);
+
+      // Make Markdown tables look like Bootstrap tables.
+      document.querySelectorAll('.docs-content table').forEach(function (t) {
+        t.classList.add('table', 'table-sm', 'table-striped', 'table-bordered', 'align-middle');
+        if (!t.parentElement.classList.contains('table-responsive')) {
+          var wrap = document.createElement('div');
+          wrap.className = 'table-responsive';
+          t.parentNode.insertBefore(wrap, t);
+          wrap.appendChild(t);
+        }
+      });
+
+      // A Copy button on every listing.
+      document.querySelectorAll('.docs-content pre').forEach(function (pre) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-light copy-btn';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', function () {
+          var code = pre.querySelector('code') || pre;
+          navigator.clipboard.writeText(code.innerText.replace(/\n$/, '')).then(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+          });
+        });
+        pre.classList.add('has-copy');
+        pre.appendChild(btn);
+      });
+
+      // Theme toggle .
+      var btn = document.getElementById('theme-toggle');
+      if (btn) btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-bs-theme', next);
+        localStorage.setItem('docs-theme', next);
+      });
+
+    })();
+  </script>
+</body>
+</html>

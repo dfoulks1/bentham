@@ -1,0 +1,2150 @@
+
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python · Bentham</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="A local, read-only dashboard for watching AI coding agents: tool calls, files, processes, connections, tokens and alerts.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Python · Bentham">
+  <meta property="og:description" content="A local, read-only dashboard for watching AI coding agents: tool calls, files, processes, connections, tokens and alerts.">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/pygments.css"><link rel="stylesheet" href="../css/custom.css">
+</head>
+<body>
+  
+<nav class="navbar navbar-expand-lg sticky-top site-nav">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold" href="..">
+      <span class="brand-mark me-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 200 200" role="img" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="120.0" cy="120.0" r="98" />
+  <circle cx="120.0" cy="120.0" r="84" />
+  <line x1="204.00" y1="120.00" x2="218.00" y2="120.00" />
+  <line x1="192.75" y1="162.00" x2="204.87" y2="169.00" />
+  <line x1="162.00" y1="192.75" x2="169.00" y2="204.87" />
+  <line x1="120.00" y1="204.00" x2="120.00" y2="218.00" />
+  <line x1="78.00" y1="192.75" x2="71.00" y2="204.87" />
+  <line x1="47.25" y1="162.00" x2="35.13" y2="169.00" />
+  <line x1="36.00" y1="120.00" x2="22.00" y2="120.00" />
+  <line x1="47.25" y1="78.00" x2="35.13" y2="71.00" />
+  <line x1="78.00" y1="47.25" x2="71.00" y2="35.13" />
+  <line x1="120.00" y1="36.00" x2="120.00" y2="22.00" />
+  <line x1="162.00" y1="47.25" x2="169.00" y2="35.13" />
+  <line x1="192.75" y1="78.00" x2="204.87" y2="71.00" />
+  <defs>
+    <clipPath id="rotunda-clip"><circle cx="120.0" cy="120.0" r="83" /></clipPath>
+  </defs>
+  <g clip-path="url(#rotunda-clip)">
+    <path d="M 96 76 C 98 54, 134 52, 144 72" />
+    <path d="M 66 88 C 63 74, 90 70, 122 72 C 152 74, 178 78, 174 90 C 171 99, 156 98, 144 94" />
+    <path d="M 66 88 C 68 99, 82 102, 92 100" />
+    <path d="M 88 94 C 80 110, 78 128, 82 142" />
+    <path d="M 95 98 C 90 114, 88 130, 92 144" />
+    <path d="M 148 92 C 156 108, 158 126, 152 140" />
+    <path d="M 142 96 C 148 112, 148 128, 142 140" />
+    <path d="M 94 98 C 92 124, 102 142, 120 144 C 134 145, 144 130, 144 110" />
+    <path d="M 104 108 A 6.5 6.5 0 1 0 104 107.9 Z" />
+    <path d="M 125 108 A 6.5 6.5 0 1 0 125 107.9 Z" />
+    <path d="M 110.5 107 Q 114.5 104.5 118.5 107" />
+    <path d="M 131.5 107 L 144 104.5" />
+    <path d="M 114.5 108 L 112 120 Q 115 123 118.5 120" />
+    <path d="M 109 129 Q 116 131 123 129" />
+    <path d="M 113 135 Q 117 136 120 135" />
+    <path d="M 100 143 L 110 155 L 120 146 L 130 155 L 138 142" />
+    <path d="M 112 155 L 108 186" />
+    <path d="M 126 155 L 130 186" />
+    <path d="M 119 153 L 119 184" />
+    <path d="M 92 145 L 86 164 L 96 170 L 92 194" />
+    <path d="M 144 143 L 150 162 L 140 168 L 144 194" />
+    <path d="M 88 154 C 66 162, 54 176, 48 196" />
+    <path d="M 150 152 C 172 160, 184 174, 190 196" />
+  </g>
+</svg></span>Bentham
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#site-nav" aria-controls="site-nav"
+            aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="site-nav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        
+          
+            <li class="nav-item">
+              <a class="nav-link "
+                 
+                 href="..">Home</a>
+            </li>
+          
+        
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle "
+                 href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Guide
+              </a>
+              <ul class="dropdown-menu">
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../overview/">Overview</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../quickstart/">Quick start</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../configuration/">Configuration</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../cli/">Command line</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../web-ui/">The web UI</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../events-and-search/">Events, database and search</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../http-api/">HTTP API</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../security/">Alerts, redaction and the guarantee</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../extending/">Extending Bentham</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../troubleshooting/">Limits and troubleshooting</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../status/">Verification status</a>
+                  </li>
+                
+              </ul>
+            </li>
+          
+        
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle active"
+                 href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Reference
+              </a>
+              <ul class="dropdown-menu">
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../configuration-reference/">Configuration reference</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item active"
+                       href="./">Python</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../javascript/">JavaScript</a>
+                  </li>
+                
+              </ul>
+            </li>
+          
+        
+      </ul>
+      <ul class="navbar-nav">
+        
+          <li class="nav-item">
+            <a class="nav-link" href="https://github.com/dfoulks1/bentham"
+               target="_blank" rel="noopener noreferrer">
+              <i class="bi bi-github"></i> GitHub
+            </a>
+          </li>
+        
+        <li class="nav-item d-flex align-items-center">
+          <button class="btn btn-sm btn-outline-secondary ms-lg-2" id="theme-toggle"
+                  type="button" title="Toggle light/dark" aria-label="Toggle theme">
+            <i class="bi bi-circle-half"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="docs-grid with-toc">
+      
+        <aside class="d-none d-lg-block docs-toc">
+          <div class="position-sticky py-5" style="top: 3.5rem; max-height: calc(100vh - 3.5rem); overflow-y: auto;">
+            <h6 class="text-uppercase small text-body-secondary fw-semibold mb-3">On this page</h6>
+            <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamconfig">bentham.config</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#class-option">class Option</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#config_path-path">config_path() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#load_filepath-path-none-none-dict">load_file(path: Path | None = None) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#resolve-dict">resolve() -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#getkey-str">get(key: str)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#data_dir-path">data_dir() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#db_path-path">db_path() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#spool_path-path">spool_path() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#agents_path-path">agents_path() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#hook_dir-path">hook_dir() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#port-int">port() -&gt; int</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#template-str">template() -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#reference_md-str">reference_md() -&gt; str</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamcli">bentham.cli</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#pidfile-path">pidfile() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#out_file-path">out_file() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#state_file-path">state_file() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#effective_port-int">effective_port() -&gt; int</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#hook_command-str">hook_command() -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#env_blockport-int-dict">env_block(port: int) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#loadpath-path-dict">load(path: Path) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#savepath-path-data-dict-none">save(path: Path, data: dict) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#oursentry-dict-bool">ours(entry: dict) -&gt; bool</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#install_hook-none">install_hook() -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#enabledsettings-dict-bool">enabled(settings: dict) -&gt; bool</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#apply_enablesettings-dict-port-int-tupledict-dict">apply_enable(settings: dict, port: int) -&gt; tuple[dict, dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#apply_disablesettings-dict-state-dict-tupledict-list">apply_disable(settings: dict, state: dict) -&gt; tuple[dict, list]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#diffa-dict-b-dict-str">diff(a: dict, b: dict) -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#chosena-list">chosen(a) -&gt; list</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#set_agentname-str-on-bool-dry-bool-none">set_agent(name: str, on: bool, dry: bool) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#agent_enabledname-str-bool">agent_enabled(name: str) -&gt; bool</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_enablea-none">cmd_enable(a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_disablea-none">cmd_disable(a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#running_pid-int-none">running_pid() -&gt; int | None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#saved_port-int">saved_port() -&gt; int</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_starta-none">cmd_start(a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_stop_a-none-none">cmd_stop(_a = None) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_statusa-none">cmd_status(a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_logsa-none">cmd_logs(a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_clear_a-none">cmd_clear(_a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_servea-none">cmd_serve(a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_setup_a-none">cmd_setup(_a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_docssection-str-none">cmd_docs(section: str) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#cmd_importa-none">cmd_import(a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#apply_flagsa-none">apply_flags(a) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#main-none">main() -&gt; None</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamapp">bentham.app</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#class-bentham">class Bentham</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#create_appstore-store-none-none-run_collectors-bool-true-bentham">create_app(store: Store | None = None, run_collectors: bool = True) -&gt; Bentham</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-start">async create_app › start()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-stop">async create_app › stop()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-guard">async create_app › guard()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-events">async create_app › events()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-onen">async create_app › one(n)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-export">async create_app › export()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-otlpp">async create_app › otlp(p)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_search">async create_app › api_search()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#create_app-window">create_app › window()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_ts">async create_app › api_ts()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_tokens">async create_app › api_tokens()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_facets">async create_app › api_facets()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_layout">async create_app › api_layout()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_prefs">async create_app › api_prefs()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_service">async create_app › api_service()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#create_app-cachedbody-str-mimetype-str-section-str-none">create_app › cached(body: str, mimetype: str, section: str | None)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_docs">async create_app › api_docs()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-help_index">async create_app › help_index()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-help_pagesection">async create_app › help_page(section)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_rules">async create_app › api_rules()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_rulerid">async create_app › api_rule(rid)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-api_rule_try">async create_app › api_rule_try()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-explore">async create_app › explore()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-rules_page">async create_app › rules_page()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-panels">async create_app › panels()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-index">async create_app › index()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-create_app-staticrel">async create_app › static(rel)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamstore">bentham.store</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#summarizeev-dict-str">summarize(ev: dict) -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#columnsev-dict-dict">columns(ev: dict) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-manygen-list">async many(gen) -&gt; list</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#hydraten-int-data-str-dict">hydrate(n: int, data: str) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#class-store">class Store</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storeopen-store">async Store.open() -&gt; 'Store'</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storeclose">async Store.close()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storeaddev-dict-int">async Store.add(ev: dict) -&gt; int</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storegetn-int-dict-none">async Store.get(n: int) -&gt; dict | None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storerecentlimit-int-500-listdict">async Store.recent(limit: int = 500) -&gt; list[dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storesearchp-dict-limit-int-100-offset-int-0-listdict">async Store.search(p: dict, limit: int = 100, offset: int = 0) -&gt; list[dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storeexportp-dict-listdict">async Store.export(p: dict) -&gt; list[dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storetimeseriessince-until-bucket-src-none-agent-none-listdict">async Store.timeseries(since, until, bucket, src = None, agent = None) -&gt; list[dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storetoken_seriessince-until-bucket-listdict">async Store.token_series(since, until, bucket) -&gt; list[dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storefacetssince-until-dict">async Store.facets(since, until) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storecount-int">async Store.count() -&gt; int</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storeclear">async Store.clear()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storereload_rules-none">async Store.reload_rules() -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storerules_list-listdict">async Store.rules_list() -&gt; list[dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storerule_addd-dict-dict">async Store.rule_add(d: dict) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storerule_updaterid-int-d-dict-dict-none">async Store.rule_update(rid: int, d: dict) -&gt; dict | None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storerule_deleterid-int-bool">async Store.rule_delete(rid: int) -&gt; bool</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storerule_hitssince-int-dict">async Store.rule_hits(since: int) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storerule_tryd-dict-sample-dict-none-none-limit-int-5000-dict">async Store.rule_try(d: dict, sample: dict | None = None, limit: int = 5000) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storelayout-listdict">async Store.layout() -&gt; list[dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storesave_layoutitems-listdict">async Store.save_layout(items: list[dict])</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storeget_prefname-str-str-none">async Store.get_pref(name: str) -&gt; str | None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storeset_prefname-str-value-str-none">async Store.set_pref(name: str, value: str) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storereset_layout">async Store.reset_layout()</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storedrain_spoolpath-path-none-none-int">async Store.drain_spool(path: Path | None = None) -&gt; int</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-storeimport_jsonlpath-path-int">async Store.import_jsonl(path: Path) -&gt; int</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamsearch">bentham.search</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#parse_timev-str-now_ms-int-none-none-int">parse_time(v: str, now_ms: int | None = None) -&gt; int</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#fts_querywords-liststr-str-none">fts_query(words: list[str]) -&gt; str | None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#parseq-str-now_ms-int-none-none-dict">parse(q: str, now_ms: int | None = None) -&gt; dict</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamrules">bentham.rules</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#touches_selfs-str-bool">touches_self(s: str) -&gt; bool</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#new_ctx-dict">new_ctx() -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#checkev-dict-ctx-dict-listdict">check(ev: dict, ctx: dict) -&gt; list[dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#class-coverage">class Coverage</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#coverageseeev-dict-none">Coverage.see(ev: dict) -&gt; None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#coveragesweep-dict-none">Coverage.sweep() -&gt; dict | None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-coveragerunadd">async Coverage.run(add)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#clean_ruled-dict-dict">clean_rule(d: dict) -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#evaluaterule-dict-ev-dict-str-none">evaluate(rule: dict, ev: dict) -&gt; str | None</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#catalog-listdict">catalog() -&gt; list[dict]</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamredact">bentham.redact</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#redacts-str">redact(s) -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#safe_inputinp-dict">safe_input(inp) -&gt; dict</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamagents">bentham.agents</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#load-dict">load() -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#enabled-listtuplestr-dict">enabled() -&gt; list[tuple[str, dict]]</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthampaths">bentham.paths</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#data_dir-path_1">data_dir() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#db_path-path_1">db_path() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#spool_path-path_1">spool_path() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#agents_path-path_1">agents_path() -&gt; Path</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#hook_dir-path_1">hook_dir() -&gt; Path</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamdocs">bentham.docs</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#fmt_docdoc-str-none-str">fmt_doc(doc: str | None) -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#python_reference-str">python_reference() -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#javascript_reference-str">javascript_reference() -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#warm-int">warm() -&gt; int</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#sections-liststr">sections() -&gt; list[str]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#buildsection-str-none-none-str">build(section: str | None = None) -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#etagsection-str-none-none-str">etag(section: str | None = None) -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#render_htmlmd-str-tuplestr-listdict">render_html(md: str) -&gt; tuple[str, list[dict]]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#htmlsection-str-none-none-tuplestr-listdict">html(section: str | None = None) -&gt; tuple[str, list[dict]]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#pagesection-str-str">page(section: str) -&gt; str</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#hookhookpy-standalone-script">hook/hook.py (standalone script)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamcollectors">bentham.collectors</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-run_alladd">async run_all(add)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamcollectors_tail">bentham.collectors._tail</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#newest_jsonldirs-depth-int-2">newest_jsonl(*dirs, depth: int = 2)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-tail_newestfind-on_lines-interval-float-10">async tail_newest(find, on_lines, interval: float = 1.0)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamcollectorsprocs">bentham.collectors.procs</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#snapshot-dict">snapshot() -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-runadd-interval-float-05">async run(add, interval: float = 0.5)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamcollectorsnet">bentham.collectors.net</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#hex4h-str-str">hex4(h: str) -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#hex6h-str-str">hex6(h: str) -&gt; str</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#is_localip-str-bool">is_local(ip: str) -&gt; bool</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#tablefile-str-v6-bool-listdict">table(file: str, v6: bool) -&gt; list[dict]</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#poll-dict">poll() -&gt; dict</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-runadd-interval-float-10">async run(add, interval: float = 1.0)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamcollectorstranscript">bentham.collectors.transcript</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-runadd">async run(add)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamcollectorskiro">bentham.collectors.kiro</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-runadd_1">async run(add)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#benthamcollectorsproxy">bentham.collectors.proxy</a>
+      <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#usage_fromtext-str">usage_from(text: str)</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#make_appagent-str-upstream-str-add-quart">make_app(agent: str, upstream: str, add) -&gt; Quart</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#async-runadd-interval-float-20">async run(add, interval: float = 2.0)</a>
+      
+    </li>
+  
+</ul>
+    </li>
+  
+</ul>
+          </div>
+        </aside>
+      
+      <main class="py-5 docs-content">
+        
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+              <li class="breadcrumb-item"><a href="..">Home</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Python</li>
+            </ol>
+          </nav>
+        
+        <article><h1 id="python-reference">Python reference<a class="headerlink" href="#python-reference" title="Link to this section">#</a></h1>
+<p>Generated from the docstrings in <code>src/bentham</code>. Names starting with <code>_</code> are internal and not listed.</p>
+<h2 id="benthamconfig"><code>bentham.config</code><a class="headerlink" href="#benthamconfig" title="Link to this section">#</a></h2>
+<p>Configuration: one table of options, resolved from four layers.</p>
+<p>Precedence, highest first:</p>
+<ol>
+<li>a command-line flag (<code>--db</code>, <code>--port</code>, <code>--config</code>),</li>
+<li>an environment variable (<code>BENTHAM_DB</code> ...),</li>
+<li>the config file (TOML; optional),</li>
+<li>the built-in default.</li>
+</ol>
+<p>The flags work by setting the matching environment variable early in
+<code>bentham.cli.main</code>, so a server started in the background inherits them
+and there is one lookup path, not two.</p>
+<p>The config file lives at <code>$BENTHAM_CONFIG</code> if set, else
+<code>$XDG_CONFIG_HOME/bentham/config.toml</code> (<code>~/.config/bentham/config.toml</code>).
+A missing file is fine. A file with an unknown key or a value of the wrong type
+is an error, so a typo never silently does nothing.</p>
+<p>Every option is declared once in <code>OPTIONS</code>. <code>bentham setup</code> prints that
+table with the current values (see <code>template</code>), and the documentation's
+configuration reference is generated from it (see <code>reference_md</code>), so the
+two cannot drift from the code.</p>
+<p>The Claude Code hook (<code>hook/hook.py</code>) does not read this module: it runs under
+the system Python, which may be 3.10 without a TOML parser. <code>bentham enable</code>
+passes it the resolved spool path instead (see <code>bentham.cli.hook_command</code>).</p>
+<h3 id="class-option"><code>class Option</code><a class="headerlink" href="#class-option" title="Link to this section">#</a></h3>
+<p>One configuration option.</p>
+<p><strong>Attributes:</strong></p>
+<ul>
+<li><code>key</code>: Dotted name, <code>section.name</code>; also the key's place in the TOML file.</li>
+<li><code>env</code>: The environment variable that overrides the file.</li>
+<li><code>flag</code>: The command-line flag that overrides the variable, or <code>""</code>.</li>
+<li><code>default</code>: The built-in default. <code>None</code> means derived at run time (see <code>derived</code>).</li>
+<li><code>kind</code>: <code>int</code> or <code>str</code>; the type the value must have.</li>
+<li><code>help</code>: One sentence for the template and the reference.</li>
+<li><code>derived</code>: Plain-words description of a derived default, shown instead of <code>None</code>.</li>
+</ul>
+<h3 id="config_path-path"><code>config_path() -&gt; Path</code><a class="headerlink" href="#config_path-path" title="Link to this section">#</a></h3>
+<p>Return the config file location: <code>$BENTHAM_CONFIG</code> or the XDG default. The file may not exist.</p>
+<h3 id="load_filepath-path-none-none-dict"><code>load_file(path: Path | None = None) -&gt; dict</code><a class="headerlink" href="#load_filepath-path-none-none-dict" title="Link to this section">#</a></h3>
+<p>Read and validate the config file.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>path</code>: File to read; defaults to <code>config_path</code>.</li>
+</ul>
+<p><strong>Returns:</strong> A flat <code>{"section.name": value}</code> dict. Empty if the file does not exist.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>ValueError</code>: The file is not valid TOML, has a key that is not in <code>OPTIONS</code>, or has a value of the wrong type. The message names the file and, for an unknown key, lists the valid ones.</li>
+</ul>
+<h3 id="resolve-dict"><code>resolve() -&gt; dict</code><a class="headerlink" href="#resolve-dict" title="Link to this section">#</a></h3>
+<p>Resolve every option through the four layers.</p>
+<p><strong>Returns:</strong> <code>{key: (value, source)}</code> where <code>source</code> is <code>"flag"</code>, <code>"env"</code>, <code>"file"</code>, <code>"default"</code> or <code>"derived"</code>. <code>flag</code> is reported when the variable was set by <code>bentham.cli.main</code> from a flag (it records this in <code>BENTHAM_FLAGS</code>). Paths are <code>~</code>-expanded.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>ValueError</code>: From <code>load_file</code>, or an environment variable that is not an integer.</li>
+</ul>
+<h3 id="getkey-str"><code>get(key: str)</code><a class="headerlink" href="#getkey-str" title="Link to this section">#</a></h3>
+<p>Return one resolved option value (see <code>resolve</code>).</p>
+<h3 id="data_dir-path"><code>data_dir() -&gt; Path</code><a class="headerlink" href="#data_dir-path" title="Link to this section">#</a></h3>
+<p>The data directory (<code>storage.home</code>), created with mode 0700 if missing.</p>
+<h3 id="db_path-path"><code>db_path() -&gt; Path</code><a class="headerlink" href="#db_path-path" title="Link to this section">#</a></h3>
+<p>The SQLite database file (<code>storage.db</code>).</p>
+<h3 id="spool_path-path"><code>spool_path() -&gt; Path</code><a class="headerlink" href="#spool_path-path" title="Link to this section">#</a></h3>
+<p>The hook spool file (<code>storage.spool</code>).</p>
+<h3 id="agents_path-path"><code>agents_path() -&gt; Path</code><a class="headerlink" href="#agents_path-path" title="Link to this section">#</a></h3>
+<p>The agent overrides file (<code>storage.agents</code>).</p>
+<h3 id="hook_dir-path"><code>hook_dir() -&gt; Path</code><a class="headerlink" href="#hook_dir-path" title="Link to this section">#</a></h3>
+<p>Where <code>bentham enable</code> installs the hook: <code>&lt;home&gt;/hook</code>.</p>
+<h3 id="port-int"><code>port() -&gt; int</code><a class="headerlink" href="#port-int" title="Link to this section">#</a></h3>
+<p>The server port (<code>server.port</code>).</p>
+<h3 id="template-str"><code>template() -&gt; str</code><a class="headerlink" href="#template-str" title="Link to this section">#</a></h3>
+<p>Render the effective configuration as a commented TOML template.</p>
+<p>Options still at their default or derived value are written as comments, so a file
+saved from this output pins only what was chosen. Each option shows its source and,
+where there is one, the environment variable and flag that override it.</p>
+<p><strong>Returns:</strong> TOML text ending in a newline. <code>bentham setup &gt; ~/.config/bentham/config.toml</code> turns it into a config file.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>ValueError</code>: From <code>resolve</code>.</li>
+</ul>
+<h3 id="reference_md-str"><code>reference_md() -&gt; str</code><a class="headerlink" href="#reference_md-str" title="Link to this section">#</a></h3>
+<p>Render <code>OPTIONS</code> as a Markdown table for the documentation.</p>
+<h2 id="benthamcli"><code>bentham.cli</code><a class="headerlink" href="#benthamcli" title="Link to this section">#</a></h2>
+<p>bentham: one command to wire up and run the agent monitor.</p>
+<pre class="highlight"><code>bentham enable [--port N] [--dry-run]   add the hooks and telemetry env to ~/.claude/settings.json
+bentham disable [--dry-run]             remove exactly what enable added, restore what it replaced
+bentham serve [--port N]                run the server in the foreground
+bentham start [--port N]                run the server in the background
+bentham stop | restart | status
+bentham logs [-n N] [-f]                show (and follow) recent events from the database
+bentham clear                           delete every stored event
+bentham import FILE                     load an old events.jsonl into the database
+bentham setup                           print the effective configuration as a TOML template
+bentham up | down                       enable+start / stop+disable
+bentham --docs [SECTION|list]           print the documentation</code></pre>
+<p>Global flags (before or after the command):
+    --db PATH        SQLite database file
+    --config FILE    optional TOML config file (see <code>bentham setup</code>)</p>
+<p>Precedence: flag &gt; environment variable &gt; config file &gt; default.
+Restart Claude Code after enable or disable: hooks and env are read at session start.</p>
+<h3 id="pidfile-path"><code>pidfile() -&gt; Path</code><a class="headerlink" href="#pidfile-path" title="Link to this section">#</a></h3>
+<p>The pid file written by <code>start</code> (<code>&lt;home&gt;/monitor.pid</code>): <code>&lt;pid&gt; &lt;port&gt;</code>.</p>
+<h3 id="out_file-path"><code>out_file() -&gt; Path</code><a class="headerlink" href="#out_file-path" title="Link to this section">#</a></h3>
+<p>Where the background server's stdout and stderr go (<code>&lt;home&gt;/monitor.out</code>).</p>
+<h3 id="state_file-path"><code>state_file() -&gt; Path</code><a class="headerlink" href="#state_file-path" title="Link to this section">#</a></h3>
+<p>What <code>enable</code> added or replaced in settings.json, so <code>disable</code> can undo it exactly.</p>
+<h3 id="effective_port-int"><code>effective_port() -&gt; int</code><a class="headerlink" href="#effective_port-int" title="Link to this section">#</a></h3>
+<p>The port to serve on or point telemetry at.</p>
+<p>A flag, environment variable or config-file value wins. Otherwise the port saved by
+the last <code>enable</code> is used, so <code>enable</code> and <code>start</code> agree without repeating
+<code>--port</code>. Otherwise the default, 7777.</p>
+<h3 id="hook_command-str"><code>hook_command() -&gt; str</code><a class="headerlink" href="#hook_command-str" title="Link to this section">#</a></h3>
+<p>The shell command <code>enable</code> puts in settings.json for the Claude hook.</p>
+<p>It runs the installed copy of <code>hook.py</code> under the system <code>python3</code>. When the
+spool path in effect is not the hook's own default (<code>~/.local/share/bentham/spool.jsonl</code>),
+the command is prefixed with <code>BENTHAM_SPOOL=&lt;path&gt;</code>: the hook runs inside Claude Code's
+environment and cannot read this program's config file, so the path travels in the command.</p>
+<h3 id="env_blockport-int-dict"><code>env_block(port: int) -&gt; dict</code><a class="headerlink" href="#env_blockport-int-dict" title="Link to this section">#</a></h3>
+<p>The telemetry environment variables <code>enable</code> puts in settings.json.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>port</code>: The server port the OTLP exporter should post to.</li>
+</ul>
+<p><strong>Returns:</strong> <code>{variable: value}</code> for <code>CLAUDE_CODE_ENABLE_TELEMETRY</code> and the <code>OTEL_*</code> settings.</p>
+<h3 id="loadpath-path-dict"><code>load(path: Path) -&gt; dict</code><a class="headerlink" href="#loadpath-path-dict" title="Link to this section">#</a></h3>
+<p>Read a settings file as a JSON object.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>path</code>: The file; missing means an empty object.</li>
+</ul>
+<p><strong>Returns:</strong> The parsed dict.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>SystemExit</code>: The file is not plain JSON or not an object. Nothing is changed.</li>
+</ul>
+<h3 id="savepath-path-data-dict-none"><code>save(path: Path, data: dict) -&gt; None</code><a class="headerlink" href="#savepath-path-data-dict-none" title="Link to this section">#</a></h3>
+<p>Write a settings file atomically (temporary file, then rename) as 2-space JSON.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>path</code>: The file to replace.</li>
+<li><code>data</code>: The settings object.</li>
+</ul>
+<h3 id="oursentry-dict-bool"><code>ours(entry: dict) -&gt; bool</code><a class="headerlink" href="#oursentry-dict-bool" title="Link to this section">#</a></h3>
+<p>True if a settings.json hook entry is one bentham installed (this install, or a pre-rename claude-monitor one).</p>
+<h3 id="install_hook-none"><code>install_hook() -&gt; None</code><a class="headerlink" href="#install_hook-none" title="Link to this section">#</a></h3>
+<p>Copy the hook (<code>hook.py</code>, <code>redact.py</code>, <code>paths.py</code>) into <code>&lt;home&gt;/hook/</code> and remove any stale JavaScript copy.</p>
+<p>All three files are standard library only, so the hook runs under the system <code>python3</code>.</p>
+<h3 id="enabledsettings-dict-bool"><code>enabled(settings: dict) -&gt; bool</code><a class="headerlink" href="#enabledsettings-dict-bool" title="Link to this section">#</a></h3>
+<p>True if the settings already carry bentham's hook on every hooked event.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>settings</code>: The parsed settings.json.</li>
+</ul>
+<h3 id="apply_enablesettings-dict-port-int-tupledict-dict"><code>apply_enable(settings: dict, port: int) -&gt; tuple[dict, dict]</code><a class="headerlink" href="#apply_enablesettings-dict-port-int-tupledict-dict" title="Link to this section">#</a></h3>
+<p>Return (new settings, state to remember). Idempotent: our own entries are replaced, never duplicated.</p>
+<h3 id="apply_disablesettings-dict-state-dict-tupledict-list"><code>apply_disable(settings: dict, state: dict) -&gt; tuple[dict, list]</code><a class="headerlink" href="#apply_disablesettings-dict-state-dict-tupledict-list" title="Link to this section">#</a></h3>
+<p>Remove bentham's entries from a settings object and restore what <code>enable</code> replaced.</p>
+<p>Hook entries that are ours are removed; other hooks stay. An environment variable is restored
+to its saved original (or removed if it was absent), unless someone changed it since: then it is
+left alone and a note is returned.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>settings</code>: The parsed settings.json.</li>
+<li><code>state</code>: What <code>enable</code> saved (<code>enabled.json</code>).</li>
+</ul>
+<p><strong>Returns:</strong> <code>(new settings, notes)</code>.</p>
+<h3 id="diffa-dict-b-dict-str"><code>diff(a: dict, b: dict) -&gt; str</code><a class="headerlink" href="#diffa-dict-b-dict-str" title="Link to this section">#</a></h3>
+<p>A unified diff of two settings objects, for <code>--dry-run</code>.</p>
+<p><strong>Returns:</strong> The diff text, or <code>(no change)</code>.</p>
+<h3 id="chosena-list"><code>chosen(a) -&gt; list</code><a class="headerlink" href="#chosena-list" title="Link to this section">#</a></h3>
+<p>The agents named by the command-line flags; Claude if none.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>a</code>: The parsed arguments.</li>
+</ul>
+<p><strong>Returns:</strong> A list of agent names.</p>
+<h3 id="set_agentname-str-on-bool-dry-bool-none"><code>set_agent(name: str, on: bool, dry: bool) -&gt; None</code><a class="headerlink" href="#set_agentname-str-on-bool-dry-bool-none" title="Link to this section">#</a></h3>
+<p>Switch an agent on or off in <code>agents.json</code>.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>name</code>: The agent name.</li>
+<li><code>on</code>: Desired state.</li>
+<li><code>dry</code>: Print what would happen and change nothing.</li>
+</ul>
+<h3 id="agent_enabledname-str-bool"><code>agent_enabled(name: str) -&gt; bool</code><a class="headerlink" href="#agent_enabledname-str-bool" title="Link to this section">#</a></h3>
+<p>Whether an agent is switched on in <code>agents.json</code> (Claude is on by default).</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>name</code>: The agent name.</li>
+</ul>
+<h3 id="cmd_enablea-none"><code>cmd_enable(a) -&gt; None</code><a class="headerlink" href="#cmd_enablea-none" title="Link to this section">#</a></h3>
+<p><code>bentham enable</code>: add the hook and telemetry settings.</p>
+<p>Names other than Claude only change <code>agents.json</code>. For Claude: back up <code>settings.json</code> to a
+timestamped file, install the hook, write the entries (replacing an earlier bentham or
+claude-monitor entry, never duplicating) and save what was replaced in <code>enabled.json</code>.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>a</code>: The parsed arguments (<code>port</code>, <code>dry_run</code>, agent flags, <code>settings</code>).</li>
+</ul>
+<h3 id="cmd_disablea-none"><code>cmd_disable(a) -&gt; None</code><a class="headerlink" href="#cmd_disablea-none" title="Link to this section">#</a></h3>
+<p><code>bentham disable</code>: undo <code>cmd_enable</code>.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>a</code>: The parsed arguments.</li>
+</ul>
+<h3 id="running_pid-int-none"><code>running_pid() -&gt; int | None</code><a class="headerlink" href="#running_pid-int-none" title="Link to this section">#</a></h3>
+<p>The pid of the background server, if it is really running.</p>
+<p>Checks <code>/proc/&lt;pid&gt;/cmdline</code> for <code>bentham</code> so a reused pid is never signalled. A stale pid file is deleted.</p>
+<p><strong>Returns:</strong> The pid, or <code>None</code>.</p>
+<h3 id="saved_port-int"><code>saved_port() -&gt; int</code><a class="headerlink" href="#saved_port-int" title="Link to this section">#</a></h3>
+<p>The port the background server was started on (from the pid file), else <code>effective_port</code>.</p>
+<h3 id="cmd_starta-none"><code>cmd_start(a) -&gt; None</code><a class="headerlink" href="#cmd_starta-none" title="Link to this section">#</a></h3>
+<p><code>bentham start</code>: run the server in the background.</p>
+<p>Starts <code>python -m bentham serve</code> detached, writes the pid file (<code>&lt;pid&gt; &lt;port&gt;</code>), waits
+0.8 s and fails if it already exited (the output file explains why). Warns if the telemetry port
+in settings.json differs.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>a</code>: The parsed arguments.</li>
+</ul>
+<h3 id="cmd_stop_a-none-none"><code>cmd_stop(_a = None) -&gt; None</code><a class="headerlink" href="#cmd_stop_a-none-none" title="Link to this section">#</a></h3>
+<p><code>bentham stop</code>: send SIGTERM to the background server and wait up to 3 seconds.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>_a</code>: Unused.</li>
+</ul>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>SystemExit</code>: The process is still alive after 3 seconds (it is left running).</li>
+</ul>
+<h3 id="cmd_statusa-none"><code>cmd_status(a) -&gt; None</code><a class="headerlink" href="#cmd_statusa-none" title="Link to this section">#</a></h3>
+<p><code>bentham status</code>: settings, server, answering or not, agents, database, config file.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>a</code>: The parsed arguments.</li>
+</ul>
+<h3 id="cmd_logsa-none"><code>cmd_logs(a) -&gt; None</code><a class="headerlink" href="#cmd_logsa-none" title="Link to this section">#</a></h3>
+<p><code>bentham logs</code>: print the last <code>-n</code> events from the database; with <code>-f</code>, keep polling for new ones.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>a</code>: The parsed arguments (<code>n</code>, <code>follow</code>).</li>
+</ul>
+<h3 id="cmd_clear_a-none"><code>cmd_clear(_a) -&gt; None</code><a class="headerlink" href="#cmd_clear_a-none" title="Link to this section">#</a></h3>
+<p><code>bentham clear</code>: delete every event (layout and preferences stay).</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>_a</code>: Unused.</li>
+</ul>
+<h3 id="cmd_servea-none"><code>cmd_serve(a) -&gt; None</code><a class="headerlink" href="#cmd_servea-none" title="Link to this section">#</a></h3>
+<p>Run the server in the foreground until it is stopped (Ctrl-C, SIGTERM, or Stop in the web UI).</p>
+<p>A Restart from the web UI ends the server loop and then re-executes this same command in
+the same process (so the pid and the pid file stay valid).</p>
+<h3 id="cmd_setup_a-none"><code>cmd_setup(_a) -&gt; None</code><a class="headerlink" href="#cmd_setup_a-none" title="Link to this section">#</a></h3>
+<p>Print the effective configuration as a TOML template (see <code>bentham.config.template</code>).</p>
+<h3 id="cmd_docssection-str-none"><code>cmd_docs(section: str) -&gt; None</code><a class="headerlink" href="#cmd_docssection-str-none" title="Link to this section">#</a></h3>
+<p>Print the documentation (all of it, one section, or the section list for <code>list</code>).</p>
+<h3 id="cmd_importa-none"><code>cmd_import(a) -&gt; None</code><a class="headerlink" href="#cmd_importa-none" title="Link to this section">#</a></h3>
+<p><code>bentham import FILE</code>: load an old <code>events.jsonl</code> into an empty database.</p>
+<p>The file's line numbers become event ids, so alert references from the old log stay valid.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>a</code>: The parsed arguments (<code>file</code>).</li>
+</ul>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>SystemExit</code>: The database already has events.</li>
+</ul>
+<h3 id="apply_flagsa-none"><code>apply_flags(a) -&gt; None</code><a class="headerlink" href="#apply_flagsa-none" title="Link to this section">#</a></h3>
+<p>Turn <code>--config</code>, <code>--db</code> and <code>--port</code> into environment variables.</p>
+<p>This is how flags take precedence over everything else and reach a background server:
+<code>bentham.config</code> has one lookup path (environment, then file, then default), and
+<code>BENTHAM_FLAGS</code> records which variables came from flags so <code>bentham setup</code> can say so.</p>
+<h3 id="main-none"><code>main() -&gt; None</code><a class="headerlink" href="#main-none" title="Link to this section">#</a></h3>
+<p>Entry point of the <code>bentham</code> command: parse arguments, apply flags, dispatch to a <code>cmd_*</code> function.</p>
+<h2 id="benthamapp"><code>bentham.app</code><a class="headerlink" href="#benthamapp" title="Link to this section">#</a></h2>
+<p>The bentham web server: a Quart application over the SQLite store.</p>
+<p>One event loop runs everything: the HTTP routes below, the file-spool drain, the
+collectors (processes, sockets, transcripts, LLM proxies) and the coverage check.
+Every source of events calls <code>bentham.store.Store.add</code>, so a row reaches the
+database, the live SSE stream and the alert rules by the same path.</p>
+<p>Route groups
+    <code>/</code>, <code>/&lt;file&gt;</code>     the dashboard (only <code>.html</code>, <code>.js</code> and <code>.css</code> are served)
+    <code>/events</code>            Server-Sent Events: the last 500 events, then live ones
+    <code>/event/&lt;n&gt;</code>         one event by id
+    <code>/export</code>            events as <code>jsonl</code>, <code>json</code> or <code>csv</code>
+    <code>/v1/*</code>              OTLP/HTTP+JSON receiver (Claude Code telemetry)
+    <code>/api/search</code>        search with the <code>bentham.search</code> syntax
+    <code>/api/timeseries</code>, <code>/api/tokens</code>, <code>/api/facets</code>   data for charts
+    <code>/api/layout</code>        widget order, size and collapsed state
+    <code>/api/prefs</code>         UI preferences (theme)
+    <code>/api/service</code>       status, stop and restart of this server
+    <code>/api/docs</code>, <code>/help</code>   the documentation, as Markdown and as a page</p>
+<p>Security model
+    The server binds to 127.0.0.1 only. Two checks run before every request
+    (see <code>create_app</code>): the <code>Host</code> header must name a loopback address
+    (blocks DNS rebinding), and every state-changing request must carry the
+    <code>X-Bentham: 1</code> header and, if it has an <code>Origin</code>, a same-origin one
+    (blocks cross-site requests that would otherwise let any web page stop or
+    reconfigure the monitor). OTLP posts under <code>/v1/</code> are exempt from the
+    header rule because Claude Code cannot send it.</p>
+<h3 id="class-bentham"><code>class Bentham</code><a class="headerlink" href="#class-bentham" title="Link to this section">#</a></h3>
+<p>The application, with the shared state the routes and the CLI use (declared here so type checkers know it).</p>
+<h3 id="create_appstore-store-none-none-run_collectors-bool-true-bentham"><code>create_app(store: Store | None = None, run_collectors: bool = True) -&gt; Bentham</code><a class="headerlink" href="#create_appstore-store-none-none-run_collectors-bool-true-bentham" title="Link to this section">#</a></h3>
+<p>Build the Quart application.</p>
+<p>The returned app carries three extra attributes used by the command line:
+<code>app.store</code> (the <code>bentham.store.Store</code>), <code>app.stop_event</code> (an
+<code>asyncio.Event</code> the server loop waits on) and <code>app.restart</code> (set
+by <code>POST /api/service</code> with <code>{"action": "restart"}</code> so the caller
+re-executes the process after the loop ends).</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>store</code>: An existing store (tests pass a temporary one). If omitted a store is created at <code>bentham.paths.db_path</code> and opened when the server starts.</li>
+<li><code>run_collectors</code>: Start the background collectors and the coverage check when serving. Tests turn this off.</li>
+</ul>
+<p><strong>Returns:</strong> The configured application. Serve it with Hypercorn, or drive it with <code>app.test_client()</code>.</p>
+<h4 id="async-create_app-start"><code>async create_app › start()</code><a class="headerlink" href="#async-create_app-start" title="Link to this section">#</a></h4>
+<p>Open the database, drain anything the hooks queued while we were down, start the background tasks.</p>
+<h4 id="async-create_app-stop"><code>async create_app › stop()</code><a class="headerlink" href="#async-create_app-stop" title="Link to this section">#</a></h4>
+<p>Cancel the background tasks and close the database.</p>
+<h4 id="async-create_app-guard"><code>async create_app › guard()</code><a class="headerlink" href="#async-create_app-guard" title="Link to this section">#</a></h4>
+<p>Reject non-loopback <code>Host</code> headers and cross-site state-changing requests (see the module docstring).</p>
+<h4 id="async-create_app-events"><code>async create_app › events()</code><a class="headerlink" href="#async-create_app-events" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /events</code></p>
+<p>Stream events as Server-Sent Events: a 500-event backlog, then each new event; <code>?once</code> returns only the backlog.</p>
+<h4 id="async-create_app-onen"><code>async create_app › one(n)</code><a class="headerlink" href="#async-create_app-onen" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /event/&lt;int:n&gt;</code></p>
+<p>Return one event as JSON, or 404.</p>
+<h4 id="async-create_app-export"><code>async create_app › export()</code><a class="headerlink" href="#async-create_app-export" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /export</code></p>
+<p>Download events as <code>jsonl</code> (default), <code>json</code> or <code>csv</code>.</p>
+<p>Query parameters: <code>format</code>, <code>src</code>, <code>q</code> (search syntax), <code>from</code> and
+<code>to</code> (event ids), <code>tool_use_id</code>.</p>
+<h4 id="async-create_app-otlpp"><code>async create_app › otlp(p)</code><a class="headerlink" href="#async-create_app-otlpp" title="Link to this section">#</a></h4>
+<p>Route: <code>POST /v1/&lt;path:p&gt;</code></p>
+<p>Receive OTLP/HTTP+JSON telemetry and store each body as one <code>otlp</code> event.</p>
+<h4 id="async-create_app-api_search"><code>async create_app › api_search()</code><a class="headerlink" href="#async-create_app-api_search" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /api/search</code></p>
+<p>Search events. <code>q</code> uses <code>bentham.search</code> syntax; also <code>since</code>, <code>until</code>, <code>limit</code> (max 1000), <code>offset</code>.</p>
+<h4 id="create_app-window"><code>create_app › window()</code><a class="headerlink" href="#create_app-window" title="Link to this section">#</a></h4>
+<p>Read the <code>since</code>/<code>until</code>/<code>bucket</code> query parameters shared by the chart endpoints (default: last hour, 60 buckets).</p>
+<h4 id="async-create_app-api_ts"><code>async create_app › api_ts()</code><a class="headerlink" href="#async-create_app-api_ts" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /api/timeseries</code></p>
+<p>Event counts per time bucket and source; optional <code>src</code> and <code>agent</code> filters.</p>
+<h4 id="async-create_app-api_tokens"><code>async create_app › api_tokens()</code><a class="headerlink" href="#async-create_app-api_tokens" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /api/tokens</code></p>
+<p>Input and output tokens per time bucket and model, from transcript usage events.</p>
+<h4 id="async-create_app-api_facets"><code>async create_app › api_facets()</code><a class="headerlink" href="#async-create_app-api_facets" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /api/facets</code></p>
+<p>Top values and counts for src, tool, agent, rule and severity in the time window.</p>
+<h4 id="async-create_app-api_layout"><code>async create_app › api_layout()</code><a class="headerlink" href="#async-create_app-api_layout" title="Link to this section">#</a></h4>
+<p>Route: <code>GET/PUT/DELETE /api/layout</code></p>
+<p>Read, replace or reset the widget layout.</p>
+<p><code>PUT</code> takes a JSON list of <code>{widget, w, h, pos, collapsed}</code>: <code>w</code> is the grid
+columns spanned (1 to 12), <code>h</code> the body height in pixels (60 to 4000), <code>pos</code> the
+order. Out-of-range values are clamped. <code>DELETE</code> clears every saved widget.</p>
+<h4 id="async-create_app-api_prefs"><code>async create_app › api_prefs()</code><a class="headerlink" href="#async-create_app-api_prefs" title="Link to this section">#</a></h4>
+<p>Route: <code>GET/PUT /api/prefs</code></p>
+<p>Read or update UI preferences. The only preference is <code>theme</code>: <code>dark</code>, <code>light</code> or <code>system</code>.</p>
+<h4 id="async-create_app-api_service"><code>async create_app › api_service()</code><a class="headerlink" href="#async-create_app-api_service" title="Link to this section">#</a></h4>
+<p>Route: <code>GET/POST /api/service</code></p>
+<p>Report on, stop or restart this server.</p>
+<p><code>GET</code> returns pid, version, uptime, database path and size, and event count.
+<code>POST</code> with <code>{"action": "stop"}</code> or <code>{"action": "restart"}</code> answers first,
+then ends the server loop 0.3 s later. A restart re-executes the same command
+(same pid, same port), so the pid file stays valid. A stop is final: start it
+again from a terminal with <code>bentham start</code>.</p>
+<h4 id="create_app-cachedbody-str-mimetype-str-section-str-none"><code>create_app › cached(body: str, mimetype: str, section: str | None)</code><a class="headerlink" href="#create_app-cachedbody-str-mimetype-str-section-str-none" title="Link to this section">#</a></h4>
+<p>Answer with <code>body</code>, an <code>ETag</code> and <code>Cache-Control: no-cache</code>; a matching <code>If-None-Match</code> gets an empty <code>304</code>.</p>
+<h4 id="async-create_app-api_docs"><code>async create_app › api_docs()</code><a class="headerlink" href="#async-create_app-api_docs" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /api/docs</code></p>
+<p>Return the documentation as Markdown (default) or an HTML fragment (<code>?format=html</code>); <code>?section=</code> picks one section (see <code>bentham.docs.sections</code>). Cached; sends an <code>ETag</code>.</p>
+<h4 id="async-create_app-help_index"><code>async create_app › help_index()</code><a class="headerlink" href="#async-create_app-help_index" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /help</code></p>
+<p>Redirect to the first documentation section.</p>
+<h4 id="async-create_app-help_pagesection"><code>async create_app › help_page(section)</code><a class="headerlink" href="#async-create_app-help_pagesection" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /help/&lt;section&gt;</code></p>
+<p>One documentation section as a styled page with a sidebar of all sections. One section per page keeps pages small; cached with an <code>ETag</code>.</p>
+<h4 id="async-create_app-api_rules"><code>async create_app › api_rules()</code><a class="headerlink" href="#async-create_app-api_rules" title="Link to this section">#</a></h4>
+<p>Route: <code>GET/POST /api/rules</code></p>
+<p>List the rules, or create a custom one.</p>
+<p>GET returns <code>{builtin, custom, hits, days}</code>: the built-in catalog (see <code>bentham.rules.catalog</code>),
+the custom rules, and how often each alert rule fired in the last 7 days (<code>hits[rule] = {count, last}</code>).
+POST takes a rule (see <code>bentham.rules.clean_rule</code>) and returns it with its <code>id</code> (201), or 400 with
+<code>{"error"}</code> when it is invalid or its name is taken.</p>
+<h4 id="async-create_app-api_rulerid"><code>async create_app › api_rule(rid)</code><a class="headerlink" href="#async-create_app-api_rulerid" title="Link to this section">#</a></h4>
+<p>Route: <code>PUT/DELETE /api/rules/&lt;int:rid&gt;</code></p>
+<p>Replace (PUT) or delete (DELETE) one custom rule. 404 if the id is unknown, 400 if the new fields are invalid.</p>
+<h4 id="async-create_app-api_rule_try"><code>async create_app › api_rule_try()</code><a class="headerlink" href="#async-create_app-api_rule_try" title="Link to this section">#</a></h4>
+<p>Route: <code>POST /api/rules/try</code></p>
+<p>Try a rule without saving it. Body: <code>{"rule": {...}, "sample": {"tool", "command", "file_path"}}</code> (sample optional).
+Returns the sample verdict and how many of the last 5000 tool calls the rule would have matched, with examples.</p>
+<h4 id="async-create_app-explore"><code>async create_app › explore()</code><a class="headerlink" href="#async-create_app-explore" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /explore</code></p>
+<p>The search and charts page.</p>
+<h4 id="async-create_app-rules_page"><code>async create_app › rules_page()</code><a class="headerlink" href="#async-create_app-rules_page" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /rules</code></p>
+<p>The security rules page.</p>
+<h4 id="async-create_app-panels"><code>async create_app › panels()</code><a class="headerlink" href="#async-create_app-panels" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /panels.json</code></p>
+<p>List the panel modules the dashboard should load (files in <code>static/panels</code> not starting with <code>_</code>).</p>
+<h4 id="async-create_app-index"><code>async create_app › index()</code><a class="headerlink" href="#async-create_app-index" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /</code></p>
+<p>The dashboard.</p>
+<h4 id="async-create_app-staticrel"><code>async create_app › static(rel)</code><a class="headerlink" href="#async-create_app-staticrel" title="Link to this section">#</a></h4>
+<p>Route: <code>GET /&lt;path:rel&gt;</code></p>
+<p>Serve a front-end file. Anything but <code>.html</code>, <code>.js</code> or <code>.css</code> is a 404, so the database can never be fetched.</p>
+<h2 id="benthamstore"><code>bentham.store</code><a class="headerlink" href="#benthamstore" title="Link to this section">#</a></h2>
+<p>The database: events, widget layout, meta. All SQL lives in sql/*.sql (aiosql); this file only binds them.</p>
+<h3 id="summarizeev-dict-str"><code>summarize(ev: dict) -&gt; str</code><a class="headerlink" href="#summarizeev-dict-str" title="Link to this section">#</a></h3>
+<p>Pick the text a person would search for in an event.</p>
+<p>In order: the command, file path, pattern, process command line, strace line, alert message,
+endpoint or remote address; for token-usage events, <code>"&lt;model&gt; in N out N"</code>.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>ev</code>: The event.</li>
+</ul>
+<p><strong>Returns:</strong> At most 300 characters; the empty string if the event has nothing suitable.</p>
+<h3 id="columnsev-dict-dict"><code>columns(ev: dict) -&gt; dict</code><a class="headerlink" href="#columnsev-dict-dict" title="Link to this section">#</a></h3>
+<p>Split an event into the indexed columns of the <code>events</code> table.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>ev</code>: The event.</li>
+</ul>
+<p><strong>Returns:</strong> <code>{t, src, kind, agent, tool, session, tool_use_id, pid, ok, ref, rule, severity, summary}</code>. <code>t</code> defaults to now; <code>ok</code> becomes 1 or 0; <code>pid</code> and <code>ref</code> are kept only if integers.</p>
+<h3 id="async-manygen-list"><code>async many(gen) -&gt; list</code><a class="headerlink" href="#async-manygen-list" title="Link to this section">#</a></h3>
+<p>aiosql yields rows from an async generator for multi-row selects.</p>
+<h3 id="hydraten-int-data-str-dict"><code>hydrate(n: int, data: str) -&gt; dict</code><a class="headerlink" href="#hydraten-int-data-str-dict" title="Link to this section">#</a></h3>
+<p>Rebuild an event from a database row.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>n</code>: The row's <code>n</code> (event id).</li>
+<li><code>data</code>: The row's JSON <code>data</code>.</li>
+</ul>
+<p><strong>Returns:</strong> The event dict with <code>_n</code> set to <code>n</code>.</p>
+<h3 id="class-store"><code>class Store</code><a class="headerlink" href="#class-store" title="Link to this section">#</a></h3>
+<p>The database and everything that writes to or reads from it.</p>
+<p>One instance owns one SQLite connection (aiosqlite) for the life of the server. All SQL is in
+<code>sql/queries.sql</code> and bound with aiosql; this class adds the event pipeline (<code>add</code>),
+live publishing to open dashboards, and the spool drain.</p>
+<p><strong>Attributes:</strong></p>
+<ul>
+<li><code>path</code>: The database file.</li>
+<li><code>conn</code>: The open connection, or <code>None</code> before <code>open</code>.</li>
+<li><code>subs</code>: Queues of connected SSE clients; every stored event is put on each.</li>
+<li><code>ctx</code>: The shared rule context.</li>
+<li><code>coverage</code>: The hook/transcript cross-check.</li>
+</ul>
+<h4 id="async-storeopen-store"><code>async Store.open() -&gt; 'Store'</code><a class="headerlink" href="#async-storeopen-store" title="Link to this section">#</a></h4>
+<p>Open the database, apply the schema, and return <code>self</code>.</p>
+<p>Creates the file (mode 0600) if it does not exist, turns on WAL journalling and runs
+<code>schema.sql</code> (every statement is <code>IF NOT EXISTS</code>, so an existing database is untouched).</p>
+<h4 id="async-storeclose"><code>async Store.close()</code><a class="headerlink" href="#async-storeclose" title="Link to this section">#</a></h4>
+<p>Close the connection. Safe to call when it was never opened.</p>
+<h4 id="async-storeaddev-dict-int"><code>async Store.add(ev: dict) -&gt; int</code><a class="headerlink" href="#async-storeaddev-dict-int" title="Link to this section">#</a></h4>
+<p>Store one event, publish it to live viewers, run the alert rules. Every source comes through here.</p>
+<h4 id="async-storegetn-int-dict-none"><code>async Store.get(n: int) -&gt; dict | None</code><a class="headerlink" href="#async-storegetn-int-dict-none" title="Link to this section">#</a></h4>
+<p>Fetch one event.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>n</code>: The event id.</li>
+</ul>
+<p><strong>Returns:</strong> The event with <code>_n</code>, or <code>None</code>.</p>
+<h4 id="async-storerecentlimit-int-500-listdict"><code>async Store.recent(limit: int = 500) -&gt; list[dict]</code><a class="headerlink" href="#async-storerecentlimit-int-500-listdict" title="Link to this section">#</a></h4>
+<p>The newest events, oldest first, for the dashboard's backlog.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>limit</code>: How many to return.</li>
+</ul>
+<p><strong>Returns:</strong> Up to <code>limit</code> events.</p>
+<h4 id="async-storesearchp-dict-limit-int-100-offset-int-0-listdict"><code>async Store.search(p: dict, limit: int = 100, offset: int = 0) -&gt; list[dict]</code><a class="headerlink" href="#async-storesearchp-dict-limit-int-100-offset-int-0-listdict" title="Link to this section">#</a></h4>
+<p>Search events (see <code>bentham.search.parse</code> for <code>p</code>).</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>p</code>: Query parameters from <code>bentham.search.parse</code>.</li>
+<li><code>limit</code>: Page size.</li>
+<li><code>offset</code>: Rows to skip.</li>
+</ul>
+<p><strong>Returns:</strong> Matching rows as column dicts (not the full event JSON), newest first.</p>
+<h4 id="async-storeexportp-dict-listdict"><code>async Store.export(p: dict) -&gt; list[dict]</code><a class="headerlink" href="#async-storeexportp-dict-listdict" title="Link to this section">#</a></h4>
+<p>Return full events matching <code>p</code>, oldest first, for download.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>p</code>: Query parameters; only <code>src</code>, <code>tool_use_id</code>, <code>n_from</code>, <code>n_to</code> and <code>q</code> are used.</li>
+</ul>
+<p><strong>Returns:</strong> Events with <code>_n</code>.</p>
+<h4 id="async-storetimeseriessince-until-bucket-src-none-agent-none-listdict"><code>async Store.timeseries(since, until, bucket, src = None, agent = None) -&gt; list[dict]</code><a class="headerlink" href="#async-storetimeseriessince-until-bucket-src-none-agent-none-listdict" title="Link to this section">#</a></h4>
+<p>Event counts per time bucket and source.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>since</code>: Start, epoch ms.</li>
+<li><code>until</code>: End, epoch ms.</li>
+<li><code>bucket</code>: Bucket width, ms.</li>
+<li><code>src</code>: Only this source, or <code>None</code>.</li>
+<li><code>agent</code>: Only this agent, or <code>None</code>.</li>
+</ul>
+<p><strong>Returns:</strong> <code>[{ts, src, c}, ...]</code> ordered by <code>ts</code>.</p>
+<h4 id="async-storetoken_seriessince-until-bucket-listdict"><code>async Store.token_series(since, until, bucket) -&gt; list[dict]</code><a class="headerlink" href="#async-storetoken_seriessince-until-bucket-listdict" title="Link to this section">#</a></h4>
+<p>Input and output tokens per time bucket and model, from transcript usage events.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>since</code>: Start, epoch ms.</li>
+<li><code>until</code>: End, epoch ms.</li>
+<li><code>bucket</code>: Bucket width, ms.</li>
+</ul>
+<p><strong>Returns:</strong> <code>[{ts, model, tok_in, tok_out}, ...]</code> ordered by <code>ts</code>.</p>
+<h4 id="async-storefacetssince-until-dict"><code>async Store.facets(since, until) -&gt; dict</code><a class="headerlink" href="#async-storefacetssince-until-dict" title="Link to this section">#</a></h4>
+<p>Top values and counts for <code>src</code>, <code>tool</code>, <code>agent</code>, <code>rule</code> and <code>severity</code>.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>since</code>: Start, epoch ms.</li>
+<li><code>until</code>: End, epoch ms.</li>
+</ul>
+<p><strong>Returns:</strong> <code>{field: [{value, count}, ...]}</code>, most frequent first.</p>
+<h4 id="async-storecount-int"><code>async Store.count() -&gt; int</code><a class="headerlink" href="#async-storecount-int" title="Link to this section">#</a></h4>
+<p>Total number of stored events.</p>
+<h4 id="async-storeclear"><code>async Store.clear()</code><a class="headerlink" href="#async-storeclear" title="Link to this section">#</a></h4>
+<p>Delete every event. The search index follows through triggers; layout and preferences are kept.</p>
+<h4 id="async-storereload_rules-none"><code>async Store.reload_rules() -&gt; None</code><a class="headerlink" href="#async-storereload_rules-none" title="Link to this section">#</a></h4>
+<p>Load the enabled custom rules into the rule context. Called on open and after every change, so edits are live at once.</p>
+<h4 id="async-storerules_list-listdict"><code>async Store.rules_list() -&gt; list[dict]</code><a class="headerlink" href="#async-storerules_list-listdict" title="Link to this section">#</a></h4>
+<p>All custom rules, including disabled ones, oldest first.</p>
+<h4 id="async-storerule_addd-dict-dict"><code>async Store.rule_add(d: dict) -&gt; dict</code><a class="headerlink" href="#async-storerule_addd-dict-dict" title="Link to this section">#</a></h4>
+<p>Create a custom rule from user input.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>d</code>: Fields as for <code>bentham.rules.clean_rule</code>.</li>
+</ul>
+<p><strong>Returns:</strong> The stored rule, with its <code>id</code>.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>ValueError</code>: Invalid input, or the name is already used by another rule.</li>
+</ul>
+<h4 id="async-storerule_updaterid-int-d-dict-dict-none"><code>async Store.rule_update(rid: int, d: dict) -&gt; dict | None</code><a class="headerlink" href="#async-storerule_updaterid-int-d-dict-dict-none" title="Link to this section">#</a></h4>
+<p>Replace a custom rule's fields.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>rid</code>: The rule id.</li>
+<li><code>d</code>: Fields as for <code>bentham.rules.clean_rule</code>.</li>
+</ul>
+<p><strong>Returns:</strong> The updated rule, or <code>None</code> if there is no such id.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>ValueError</code>: Invalid input, or the name belongs to another rule.</li>
+</ul>
+<h4 id="async-storerule_deleterid-int-bool"><code>async Store.rule_delete(rid: int) -&gt; bool</code><a class="headerlink" href="#async-storerule_deleterid-int-bool" title="Link to this section">#</a></h4>
+<p>Delete a custom rule. Its past alerts stay in the history. Returns whether a rule was deleted.</p>
+<h4 id="async-storerule_hitssince-int-dict"><code>async Store.rule_hits(since: int) -&gt; dict</code><a class="headerlink" href="#async-storerule_hitssince-int-dict" title="Link to this section">#</a></h4>
+<p>How often each rule fired since a time.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>since</code>: Epoch milliseconds.</li>
+</ul>
+<p><strong>Returns:</strong> <code>{rule_name: {count, last}}</code>; custom rules appear as <code>custom:&lt;name&gt;</code>.</p>
+<h4 id="async-storerule_tryd-dict-sample-dict-none-none-limit-int-5000-dict"><code>async Store.rule_try(d: dict, sample: dict | None = None, limit: int = 5000) -&gt; dict</code><a class="headerlink" href="#async-storerule_tryd-dict-sample-dict-none-none-limit-int-5000-dict" title="Link to this section">#</a></h4>
+<p>Try a rule before saving it: against one sample tool call, and against recent history.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>d</code>: The rule, as for <code>bentham.rules.clean_rule</code> (it is validated but not stored).</li>
+<li><code>sample</code>: Optional <code>{"tool", "command", "file_path"}</code> to test directly.</li>
+<li><code>limit</code>: How many of the newest tool calls to scan.</li>
+</ul>
+<p><strong>Returns:</strong> <code>{"sample": bool | None, "scanned": int, "matches": int, "examples": [{n, tool, subject}, ...]}</code> with up to five examples.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>ValueError</code>: The rule is invalid.</li>
+</ul>
+<h4 id="async-storelayout-listdict"><code>async Store.layout() -&gt; list[dict]</code><a class="headerlink" href="#async-storelayout-listdict" title="Link to this section">#</a></h4>
+<p>All saved tile layouts.</p>
+<p><strong>Returns:</strong> <code>[{widget, w, h, pos, collapsed}, ...]</code> ordered by <code>pos</code>.</p>
+<h4 id="async-storesave_layoutitems-listdict"><code>async Store.save_layout(items: list[dict])</code><a class="headerlink" href="#async-storesave_layoutitems-listdict" title="Link to this section">#</a></h4>
+<p>Insert or update tile layouts.</p>
+<p>Values are clamped: <code>w</code> to 1-12 columns, <code>h</code> to 60-4000 px, <code>pos</code> to 0-10000 (defaulting to the item's index in the list).</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>items</code>: Dicts with <code>widget</code> (required) and optional <code>w</code>, <code>h</code>, <code>pos</code>, <code>collapsed</code>.</li>
+</ul>
+<h4 id="async-storeget_prefname-str-str-none"><code>async Store.get_pref(name: str) -&gt; str | None</code><a class="headerlink" href="#async-storeget_prefname-str-str-none" title="Link to this section">#</a></h4>
+<p>Read a UI preference (stored in the <code>meta</code> table as <code>pref.&lt;name&gt;</code>); <code>None</code> if never set.</p>
+<h4 id="async-storeset_prefname-str-value-str-none"><code>async Store.set_pref(name: str, value: str) -&gt; None</code><a class="headerlink" href="#async-storeset_prefname-str-value-str-none" title="Link to this section">#</a></h4>
+<p>Store a UI preference. Callers validate the value.</p>
+<h4 id="async-storereset_layout"><code>async Store.reset_layout()</code><a class="headerlink" href="#async-storereset_layout" title="Link to this section">#</a></h4>
+<p>Delete every saved tile layout; the dashboard returns to its defaults.</p>
+<h4 id="async-storedrain_spoolpath-path-none-none-int"><code>async Store.drain_spool(path: Path | None = None) -&gt; int</code><a class="headerlink" href="#async-storedrain_spoolpath-path-none-none-int" title="Link to this section">#</a></h4>
+<p>Load new lines from the hook spool into the database.</p>
+<p>Reads from the offset saved in <code>meta</code> (<code>spool_offset</code>), stops before a line that is still
+being written, stores each complete line through <code>add</code>, and saves the new offset. If the
+file shrank (truncated or replaced) it starts again from the beginning. Lines that are not JSON
+objects are skipped.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>path</code>: The spool file; defaults to the configured one.</li>
+</ul>
+<p><strong>Returns:</strong> The number of events stored.</p>
+<h4 id="async-storeimport_jsonlpath-path-int"><code>async Store.import_jsonl(path: Path) -&gt; int</code><a class="headerlink" href="#async-storeimport_jsonlpath-path-int" title="Link to this section">#</a></h4>
+<p>One-off: load an old events.jsonl. Line number becomes n, so alert refs and bookmarks stay valid.</p>
+<h2 id="benthamsearch"><code>bentham.search</code><a class="headerlink" href="#benthamsearch" title="Link to this section">#</a></h2>
+<p>Parse a search box string into query parameters.</p>
+<pre class="highlight"><code>tool:Bash severity:high src:alert since:1h  rm -rf        -&gt; field filters + free text</code></pre>
+<p>Fields: src kind agent tool rule severity session id(tool_use_id) ok. Times: since:/until: take 30s 15m 2h 7d or epoch ms.
+Free text is matched as prefixes against the summary, tool, kind and rule columns (FTS5).</p>
+<h3 id="parse_timev-str-now_ms-int-none-none-int"><code>parse_time(v: str, now_ms: int | None = None) -&gt; int</code><a class="headerlink" href="#parse_timev-str-now_ms-int-none-none-int" title="Link to this section">#</a></h3>
+<p>Turn a time expression into epoch milliseconds.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>v</code>: Either a relative age such as <code>30s</code>, <code>15m</code>, <code>2h</code> or <code>7d</code> (that long ago), or an integer of epoch milliseconds.</li>
+<li><code>now_ms</code>: The current time in milliseconds; defaults to the wall clock. Tests pass a fixed value.</li>
+</ul>
+<p><strong>Returns:</strong> Epoch milliseconds.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>ValueError</code>: <code>v</code> is neither a relative age nor an integer.</li>
+</ul>
+<h3 id="fts_querywords-liststr-str-none"><code>fts_query(words: list[str]) -&gt; str | None</code><a class="headerlink" href="#fts_querywords-liststr-str-none" title="Link to this section">#</a></h3>
+<p>Build an FTS5 <code>MATCH</code> expression from free-text words.</p>
+<p>Each word with at least one letter or digit becomes a quoted prefix term (<code>"word"*</code>) and the
+terms are ANDed. Quoting makes characters like <code>-</code> or <code>:</code> safe: they cannot be read as FTS
+operators.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>words</code>: The free-text words from the search box.</li>
+</ul>
+<p><strong>Returns:</strong> The expression, or <code>None</code> if no word is searchable (then no text filter applies).</p>
+<h3 id="parseq-str-now_ms-int-none-none-dict"><code>parse(q: str, now_ms: int | None = None) -&gt; dict</code><a class="headerlink" href="#parseq-str-now_ms-int-none-none-dict" title="Link to this section">#</a></h3>
+<p>Parse a search-box string into query parameters.</p>
+<p>Recognised <code>field:value</code> tokens fill the matching filter; <code>since:</code> and <code>until:</code> take a time
+(see <code>parse_time</code>); everything else is free text for <code>fts_query</code>. A string with an
+unbalanced quote is split on whitespace instead of raising.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>q</code>: The search string, or <code>None</code>.</li>
+<li><code>now_ms</code>: The current time in milliseconds, for relative <code>since:</code> values.</li>
+</ul>
+<p><strong>Returns:</strong> A dict with every key the <code>search_events</code> query takes: the field filters (<code>None</code> when absent), <code>since</code>, <code>until</code>, <code>n_from</code>, <code>n_to</code> (open-ended defaults) and <code>q</code> (the FTS expression or <code>None</code>).</p>
+<h2 id="benthamrules"><code>bentham.rules</code><a class="headerlink" href="#benthamrules" title="Link to this section">#</a></h2>
+<p>Alert rules: the built-in ones, and the ones you define.</p>
+<p>Each event is checked as it is stored; a hit becomes an <code>{src: "alert"}</code> event whose <code>ref</code>
+is the trigger's id. Severities: <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code>.</p>
+<p>Built-in rules are functions in <code>RULES</code>; add one by appending
+<code>(ev, ctx) -&gt; list[{rule, severity, msg}] | None</code>. <code>catalog</code> describes them for the
+Rules page, from the same pattern tables the functions use, so the page cannot drift from the code.</p>
+<p>Custom rules are rows in the <code>custom_rules</code> table (see <code>clean_rule</code> for the fields).
+A <em>command</em> rule fires when a shell command matches; a <em>file</em> rule fires when a tool edits (or,
+with <code>scope: any</code>, touches in any way) a matching path. Their alerts are named <code>custom:&lt;name&gt;</code>.
+The store loads them into <code>ctx["custom"]</code> and refreshes them whenever they change, so a new
+rule is live at once.</p>
+<p>Regular expressions you supply run on every tool call, on the server's event loop. Keep them
+simple: Python's <code>re</code> has no timeout, so a pattern with catastrophic backtracking would stall
+the server. <code>contains</code> and <code>glob</code> cannot do that.</p>
+<h3 id="touches_selfs-str-bool"><code>touches_self(s: str) -&gt; bool</code><a class="headerlink" href="#touches_selfs-str-bool" title="Link to this section">#</a></h3>
+<p>True if a string names bentham's own files or Claude's own settings.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>s</code>: Text built from a tool call's path, command, pattern and file arguments.</li>
+</ul>
+<p><strong>Returns:</strong> Whether it contains the package directory, the data directory, or a path under <code>~/.claude/</code> that holds settings, hooks or <code>CLAUDE.md</code>.</p>
+<h3 id="new_ctx-dict"><code>new_ctx() -&gt; dict</code><a class="headerlink" href="#new_ctx-dict" title="Link to this section">#</a></h3>
+<p>Create the per-run context the rules share: tool-call ids already examined (so a call seen by both the hook and the transcript is alerted once) and <code>custom</code>, the enabled custom rules.</p>
+<h3 id="checkev-dict-ctx-dict-listdict"><code>check(ev: dict, ctx: dict) -&gt; list[dict]</code><a class="headerlink" href="#checkev-dict-ctx-dict-listdict" title="Link to this section">#</a></h3>
+<p>Run every rule on one event.</p>
+<p>A rule that raises is ignored, so a bug in one rule can never stop ingest. Events with
+<code>src == "alert"</code> are never checked (alerts do not trigger alerts).</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>ev</code>: The event.</li>
+<li><code>ctx</code>: The context from <code>new_ctx</code>.</li>
+</ul>
+<p><strong>Returns:</strong> A list of <code>{rule, severity, msg}</code> dicts; empty if nothing fired.</p>
+<h3 id="class-coverage"><code>class Coverage</code><a class="headerlink" href="#class-coverage" title="Link to this section">#</a></h3>
+<p>Every tool call the transcript saw should also reach the hooks. A gap means hooks are off, broken, or bypassed.</p>
+<h4 id="coverageseeev-dict-none"><code>Coverage.see(ev: dict) -&gt; None</code><a class="headerlink" href="#coverageseeev-dict-none" title="Link to this section">#</a></h4>
+<p>Note one event: a transcript <code>tool_use</code> starts a 15-second wait, a hook <code>PreToolUse</code> with the same id ends it.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>ev</code>: The event.</li>
+</ul>
+<h4 id="coveragesweep-dict-none"><code>Coverage.sweep() -&gt; dict | None</code><a class="headerlink" href="#coveragesweep-dict-none" title="Link to this section">#</a></h4>
+<p>Find tool calls that have waited longer than 15 seconds without a hook event.</p>
+<p><strong>Returns:</strong> A <code>coverage-gap</code> alert event (with the running total), or <code>None</code> if there are no new gaps.</p>
+<h4 id="async-coveragerunadd"><code>async Coverage.run(add)</code><a class="headerlink" href="#async-coveragerunadd" title="Link to this section">#</a></h4>
+<p>Check for gaps every 5 seconds, forever.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>add</code>: The coroutine that stores an event (<code>bentham.store.Store.add</code>).</li>
+</ul>
+<h3 id="clean_ruled-dict-dict"><code>clean_rule(d: dict) -&gt; dict</code><a class="headerlink" href="#clean_ruled-dict-dict" title="Link to this section">#</a></h3>
+<p>Validate and normalise a custom rule submitted by the user.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>d</code>: Fields <code>name</code>, <code>kind</code> (<code>command</code> or <code>file</code>), <code>pattern</code>, and optionally <code>match</code> (<code>contains</code> by default; <code>regex</code> for both kinds, <code>glob</code> for files only), <code>scope</code> (file rules: <code>edit</code> by default, or <code>any</code>), <code>severity</code> (<code>high</code> by default), <code>message</code> and <code>enabled</code> (true by default).</li>
+</ul>
+<p><strong>Returns:</strong> A new dict with exactly the stored fields and defaults filled in.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>ValueError</code>: A field is missing, too long, not one of the allowed values, or a regular expression does not compile. The message says which.</li>
+</ul>
+<h3 id="evaluaterule-dict-ev-dict-str-none"><code>evaluate(rule: dict, ev: dict) -&gt; str | None</code><a class="headerlink" href="#evaluaterule-dict-ev-dict-str-none" title="Link to this section">#</a></h3>
+<p>Decide whether a custom rule matches one tool call.</p>
+<p>A <em>command</em> rule is tried against the shell command (<code>input.command</code>). A <em>file</em> rule is tried
+against <code>file_path</code>, <code>notebook_path</code> and <code>path</code>; with <code>scope: edit</code> only the editing tools
+(Edit, Write, NotebookEdit, MultiEdit) count, with <code>scope: any</code> every tool counts and the words
+of a shell command are tried too (so <code>cat .env</code> matches a rule on <code>*.env</code>).</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>rule</code>: A row from <code>custom_rules</code> (or the output of <code>clean_rule</code>).</li>
+<li><code>ev</code>: An event with <code>tool</code> and <code>input</code>.</li>
+</ul>
+<p><strong>Returns:</strong> The command or path that matched, or <code>None</code>. A disabled rule never matches.</p>
+<h3 id="catalog-listdict"><code>catalog() -&gt; list[dict]</code><a class="headerlink" href="#catalog-listdict" title="Link to this section">#</a></h3>
+<p>Describe every built-in rule for the Rules page.</p>
+<p><strong>Returns:</strong> One dict per rule: <code>rule</code> (the alert name), <code>severity</code> (text; some rules vary), <code>applies</code> (what it watches), <code>summary</code> and <code>patterns</code> (<code>[{label, pattern, severity}]</code> for the two rules driven by pattern tables, else empty). The patterns are the live tables <code>SENSITIVE</code> and <code>COMMANDS</code>, not copies.</p>
+<h2 id="benthamredact"><code>bentham.redact</code><a class="headerlink" href="#benthamredact" title="Link to this section">#</a></h2>
+<p>Strip anything that could be a secret before it reaches the database or the page.</p>
+<h3 id="redacts-str"><code>redact(s) -&gt; str</code><a class="headerlink" href="#redacts-str" title="Link to this section">#</a></h3>
+<p>Replace anything that looks like a secret in a string.</p>
+<p>Patterns: the argument after <code>--token</code>, tokens starting <code>s.</code> with 20 or more characters,
+<code>ENC[...]</code> blobs, and <code>password=</code>, <code>secret=</code>, <code>api_key=</code> or <code>token=</code> values. The result is
+cut to 400 characters.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>s</code>: Any value; it is converted with <code>str()</code> first.</li>
+</ul>
+<p><strong>Returns:</strong> The redacted, truncated string. A match with a leading label (<code>--token abc</code>) keeps the label and becomes <code>--token [REDACTED]</code>.</p>
+<pre class="highlight"><code>&gt;&gt;&gt; redact("curl --token abc123 x")
+'curl --token [REDACTED] x'</code></pre>
+<h3 id="safe_inputinp-dict"><code>safe_input(inp) -&gt; dict</code><a class="headerlink" href="#safe_inputinp-dict" title="Link to this section">#</a></h3>
+<p>Make a tool's input safe to store: drop bodies, redact strings.</p>
+<p>Keeps what says <em>what was touched</em> (<code>file_path</code>, <code>command</code>, <code>pattern</code>) and drops what is
+content (<code>content</code>, <code>new_string</code>, <code>old_string</code>, <code>edits</code> and similar, see <code>BODY_KEYS</code>), so
+a file the agent writes is recorded by path, not by text.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>inp</code>: The tool input dict, or <code>None</code>.</li>
+</ul>
+<p><strong>Returns:</strong> A new dict without body keys, string values passed through <code>redact</code>.</p>
+<h2 id="benthamagents"><code>bentham.agents</code><a class="headerlink" href="#benthamagents" title="Link to this section">#</a></h2>
+<p>Which agents are watched, and how. agents.json (written by <code>bentham enable --kiro</code> etc.) overrides these defaults per agent; read live, no restart.</p>
+<h3 id="load-dict"><code>load() -&gt; dict</code><a class="headerlink" href="#load-dict" title="Link to this section">#</a></h3>
+<p>Return the agent table: built-in defaults merged with <code>agents.json</code>.</p>
+<p>The file is re-read only when its modification time changes, so editing it takes effect
+within a poll interval and no restart is needed. A missing or unreadable file means defaults.
+Per-agent keys override the default's; the nested <code>proxy</code> dict is merged key by key. An
+agent that appears only in the file is added as defined there.</p>
+<p><strong>Returns:</strong> <code>{agent_name: {"enabled": bool, "match": [process names], ...}}</code>. Kiro entries carry <code>sessions</code> (a directory); proxied agents carry <code>proxy</code> (<code>listen</code> port and <code>upstream</code> URL).</p>
+<h3 id="enabled-listtuplestr-dict"><code>enabled() -&gt; list[tuple[str, dict]]</code><a class="headerlink" href="#enabled-listtuplestr-dict" title="Link to this section">#</a></h3>
+<p>List the agents that are switched on.</p>
+<p><strong>Returns:</strong> <code>[(name, config), ...]</code> for every agent whose <code>enabled</code> is true. The process collector uses it to decide which process trees to follow.</p>
+<h2 id="benthampaths"><code>bentham.paths</code><a class="headerlink" href="#benthampaths" title="Link to this section">#</a></h2>
+<p>Where bentham keeps its files. One directory, mode 0700. Override with BENTHAM_HOME (tests, a second instance).</p>
+<h3 id="data_dir-path_1"><code>data_dir() -&gt; Path</code><a class="headerlink" href="#data_dir-path_1" title="Link to this section">#</a></h3>
+<p>The data directory, created with mode 0700 if missing.</p>
+<p><code>$BENTHAM_HOME</code> if set, else <code>$XDG_DATA_HOME/bentham</code> or <code>~/.local/share/bentham</code>.
+This module reads the environment only (it is copied next to the hook, which cannot parse
+the config file); the server uses <code>bentham.config</code> instead.</p>
+<h3 id="db_path-path_1"><code>db_path() -&gt; Path</code><a class="headerlink" href="#db_path-path_1" title="Link to this section">#</a></h3>
+<p>The SQLite file: <code>$BENTHAM_DB</code> or <code>&lt;data dir&gt;/monitor.db</code>.</p>
+<h3 id="spool_path-path_1"><code>spool_path() -&gt; Path</code><a class="headerlink" href="#spool_path-path_1" title="Link to this section">#</a></h3>
+<p>hook.py appends here; the server drains it into the database.</p>
+<h3 id="agents_path-path_1"><code>agents_path() -&gt; Path</code><a class="headerlink" href="#agents_path-path_1" title="Link to this section">#</a></h3>
+<p>The agent overrides file: <code>$BENTHAM_AGENTS</code> or <code>&lt;data dir&gt;/agents.json</code>.</p>
+<h3 id="hook_dir-path_1"><code>hook_dir() -&gt; Path</code><a class="headerlink" href="#hook_dir-path_1" title="Link to this section">#</a></h3>
+<p>Where <code>bentham enable</code> installs the hook: <code>&lt;data dir&gt;/hook</code>.</p>
+<h2 id="benthamdocs"><code>bentham.docs</code><a class="headerlink" href="#benthamdocs" title="Link to this section">#</a></h2>
+<p>Build the documentation from its three sources, once, for every reader.</p>
+<p>Sources
+    1. The hand-written pages: Markdown files in <code>bentham/docs/</code> (an OKF bundle
+       managed with bowerbird-mcp). Order is set by <code>ORDER</code>.
+    2. The Python reference: module, class and function docstrings, read with
+       <code>ast</code> (nothing is imported, so documenting <code>hook/hook.py</code> cannot run it).
+       Docstrings use Google style (<code>Args:</code>, <code>Returns:</code>, <code>Raises:</code>,
+       <code>Attributes:</code>, <code>Example:</code>).
+    3. The JavaScript reference: JSDoc blocks (<code>/** ... */</code>) in <code>static/**/*.js</code>.
+       Supported tags: <code>@param</code>, <code>@returns</code>, <code>@type</code>, <code>@typedef</code>,
+       <code>@property</code>, <code>@example</code>, <code>@see</code>.
+    4. The configuration table, generated from <code>bentham.config.OPTIONS</code>.</p>
+<p><code>build</code> joins them into one Markdown string. The terminal (<code>bentham --docs</code>)
+prints that string; the web UI turns the very same string into HTML with
+<code>render_page</code>. There is no second copy to keep in step.</p>
+<p>Caching
+    Building is the expensive part (parsing every module and rendering Markdown), so the
+    result is kept in memory: the sections, the rendered HTML of each, and a content
+    <code>ETag</code>. <code>warm</code> builds it all at server start. After that every call is a
+    dictionary lookup. The cache re-checks the source files' modification times at most
+    once a second and rebuilds only if one changed, so edits show up without a restart
+    and an unchanged install never rebuilds. The web UI serves one section per page and
+    answers <code>If-None-Match</code> with <code>304</code>, so neither the server nor the browser
+    handles the whole document at once.</p>
+<p>Section names (see <code>sections</code>) are the page file names without <code>.md</code>, plus
+<code>configuration-reference</code>, <code>python</code> and <code>javascript</code>.</p>
+<h3 id="fmt_docdoc-str-none-str"><code>fmt_doc(doc: str | None) -&gt; str</code><a class="headerlink" href="#fmt_docdoc-str-none-str" title="Link to this section">#</a></h3>
+<p>Convert a Google-style docstring to Markdown.</p>
+<p><code>Args:</code>, <code>Attributes:</code> and <code>Raises:</code> entries become bullet lists, <code>Returns:</code> and
+<code>Yields:</code> become a bold lead-in, and <code>Example:</code> blocks become fenced code. Any other
+text is passed through unchanged, so plain Markdown in a docstring still works.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>doc</code>: The docstring after <code>inspect.cleandoc</code>-style dedenting, or <code>None</code>.</li>
+</ul>
+<p><strong>Returns:</strong> Markdown text; the empty string for <code>None</code>.</p>
+<h3 id="python_reference-str"><code>python_reference() -&gt; str</code><a class="headerlink" href="#python_reference-str" title="Link to this section">#</a></h3>
+<p>Render the docstrings of every module in <code>PY_MODULES</code> as a Markdown reference.</p>
+<p><strong>Returns:</strong> Markdown starting with <code># Python reference</code>. One <code>##</code> heading per module, then classes and functions with signatures, routes and their formatted docstrings. Names starting with <code>_</code> and anything without a docstring are left out.</p>
+<h3 id="javascript_reference-str"><code>javascript_reference() -&gt; str</code><a class="headerlink" href="#javascript_reference-str" title="Link to this section">#</a></h3>
+<p>Render the JSDoc blocks of <code>static/**/*.js</code> as a Markdown reference (the JavaScript twin of <code>python_reference</code>).</p>
+<p>A block is a <code>/** ... */</code> comment directly above a declaration. The heading is the
+declared name and parameter list, found from the declaration line (function, arrow
+function, const, or object method). A block that opens a file (<code>@file</code>) documents the file.</p>
+<p><strong>Returns:</strong> Markdown starting with <code># JavaScript reference</code>, one <code>##</code> heading per file.</p>
+<h3 id="warm-int"><code>warm() -&gt; int</code><a class="headerlink" href="#warm-int" title="Link to this section">#</a></h3>
+<p>Build and cache everything: sections, rendered HTML and full pages. Called at server start.</p>
+<p><strong>Returns:</strong> The number of sections cached.</p>
+<h3 id="sections-liststr"><code>sections() -&gt; list[str]</code><a class="headerlink" href="#sections-liststr" title="Link to this section">#</a></h3>
+<p>The section slugs accepted by <code>build</code> and <code>bentham --docs</code>, in reading order.</p>
+<h3 id="buildsection-str-none-none-str"><code>build(section: str | None = None) -&gt; str</code><a class="headerlink" href="#buildsection-str-none-none-str" title="Link to this section">#</a></h3>
+<p>Return the documentation as Markdown (cached).</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>section</code>: A slug from <code>sections</code> for just that part, or <code>None</code> for everything.</li>
+</ul>
+<p><strong>Returns:</strong> Markdown. The full document starts with a contents list of every section.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>KeyError</code>: <code>section</code> is not a known slug.</li>
+</ul>
+<h3 id="etagsection-str-none-none-str"><code>etag(section: str | None = None) -&gt; str</code><a class="headerlink" href="#etagsection-str-none-none-str" title="Link to this section">#</a></h3>
+<p>A quoted <code>ETag</code> that changes exactly when the documentation's sources change; used for <code>304</code> replies.</p>
+<h3 id="render_htmlmd-str-tuplestr-listdict"><code>render_html(md: str) -&gt; tuple[str, list[dict]]</code><a class="headerlink" href="#render_htmlmd-str-tuplestr-listdict" title="Link to this section">#</a></h3>
+<p>Render Markdown to an HTML fragment (uncached; use <code>html</code> for a section).</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>md</code>: Markdown, normally from <code>build</code>.</li>
+</ul>
+<p><strong>Returns:</strong> <code>(html, toc)</code> where <code>toc</code> is the heading tree from the <code>toc</code> extension (dicts with <code>level</code>, <code>id</code>, <code>name</code>, <code>children</code>).</p>
+<h3 id="htmlsection-str-none-none-tuplestr-listdict"><code>html(section: str | None = None) -&gt; tuple[str, list[dict]]</code><a class="headerlink" href="#htmlsection-str-none-none-tuplestr-listdict" title="Link to this section">#</a></h3>
+<p>Cached HTML fragment and heading tree for a section (or the whole document).</p>
+<h3 id="pagesection-str-str"><code>page(section: str) -&gt; str</code><a class="headerlink" href="#pagesection-str-str" title="Link to this section">#</a></h3>
+<p>The cached full HTML page for one section: header, theme control, a sidebar of every section, and that section's headings.</p>
+<p><strong>Raises:</strong></p>
+<ul>
+<li><code>KeyError</code>: <code>section</code> is not a known slug.</li>
+</ul>
+<h2 id="hookhookpy-standalone-script"><code>hook/hook.py (standalone script)</code><a class="headerlink" href="#hookhookpy-standalone-script" title="Link to this section">#</a></h2>
+<p>Claude Code hook: read the hook JSON on stdin, append one redacted line to the spool. Never blocks, never fails (exit 0).
+Stdlib only and Python 3.8+, so it runs under any python3. <code>bentham enable</code> copies it, with redact.py and paths.py, to the data dir.</p>
+<h2 id="benthamcollectors"><code>bentham.collectors</code><a class="headerlink" href="#benthamcollectors" title="Link to this section">#</a></h2>
+<p>Collectors turn what an agent does (processes, sockets, transcripts, LLM traffic) into events. Each exposes <code>async def run(add)</code>.</p>
+<h3 id="async-run_alladd"><code>async run_all(add)</code><a class="headerlink" href="#async-run_alladd" title="Link to this section">#</a></h3>
+<p>Run every collector concurrently, forever.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>add</code>: The coroutine that stores an event (<code>bentham.store.Store.add</code>).</li>
+</ul>
+<h2 id="benthamcollectors_tail"><code>bentham.collectors._tail</code><a class="headerlink" href="#benthamcollectors_tail" title="Link to this section">#</a></h2>
+<p>Shared file-following helpers for the transcript and Kiro collectors.</p>
+<h3 id="newest_jsonldirs-depth-int-2"><code>newest_jsonl(*dirs, depth: int = 2)</code><a class="headerlink" href="#newest_jsonldirs-depth-int-2" title="Link to this section">#</a></h3>
+<p>Newest *.jsonl under each dir: depth 1 = directly inside, 2 = one level down.</p>
+<h3 id="async-tail_newestfind-on_lines-interval-float-10"><code>async tail_newest(find, on_lines, interval: float = 1.0)</code><a class="headerlink" href="#async-tail_newestfind-on_lines-interval-float-10" title="Link to this section">#</a></h3>
+<p>Follow the newest file <code>find()</code> returns, live only (start at its end).
+<code>on_lines(lines, path)</code> gets parsed complete lines; <code>on_lines(None, path)</code> signals a new file.</p>
+<h2 id="benthamcollectorsprocs"><code>bentham.collectors.procs</code><a class="headerlink" href="#benthamcollectorsprocs" title="Link to this section">#</a></h2>
+<p>Process tree under every watched agent, polled from /proc (no root needed).</p>
+<h3 id="snapshot-dict"><code>snapshot() -&gt; dict</code><a class="headerlink" href="#snapshot-dict" title="Link to this section">#</a></h3>
+<p>Read <code>/proc</code> and find every process under a watched agent.</p>
+<p>A process matches an agent if its <code>comm</code> or the basename of its first argument equals one of
+the agent's <code>match</code> names. The tree below each match is included.</p>
+<p><strong>Returns:</strong> <code>{pid: {pid, ppid, comm, cmd, root, agent}}</code> where <code>root</code> is the pid of the agent process the tree hangs from.</p>
+<h3 id="async-runadd-interval-float-05"><code>async run(add, interval: float = 0.5)</code><a class="headerlink" href="#async-runadd-interval-float-05" title="Link to this section">#</a></h3>
+<p>Poll <code>snapshot</code> and emit <code>proc</code> <code>start</code> and <code>exit</code> events for the difference.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>add</code>: The coroutine that stores an event.</li>
+<li><code>interval</code>: Seconds between polls. A process that starts and ends between polls is missed.</li>
+</ul>
+<h2 id="benthamcollectorsnet"><code>bentham.collectors.net</code><a class="headerlink" href="#benthamcollectorsnet" title="Link to this section">#</a></h2>
+<p>Outbound TCP connections of every process under a watched agent, from /proc/net/tcp{,6} and /proc/<pid>/fd.</p>
+<h3 id="hex4h-str-str"><code>hex4(h: str) -&gt; str</code><a class="headerlink" href="#hex4h-str-str" title="Link to this section">#</a></h3>
+<p>Decode a <code>/proc/net/tcp</code> IPv4 address (little-endian hex) to dotted form.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>h</code>: Eight hex digits, e.g. <code>0100007F</code>.</li>
+</ul>
+<p><strong>Returns:</strong> <code>127.0.0.1</code> for the example.</p>
+<h3 id="hex6h-str-str"><code>hex6(h: str) -&gt; str</code><a class="headerlink" href="#hex6h-str-str" title="Link to this section">#</a></h3>
+<p>Decode a <code>/proc/net/tcp6</code> address (four little-endian 32-bit words, hex) to colon form without zero-compression.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>h</code>: Thirty-two hex digits.</li>
+</ul>
+<p><strong>Returns:</strong> Eight colon-separated groups with leading zeros removed.</p>
+<h3 id="is_localip-str-bool"><code>is_local(ip: str) -&gt; bool</code><a class="headerlink" href="#is_localip-str-bool" title="Link to this section">#</a></h3>
+<p>True for loopback, unspecified and link-local addresses, which are not reported.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>ip</code>: An address from <code>hex4</code>, <code>hex6</code> or an IPv4-mapped form.</li>
+</ul>
+<h3 id="tablefile-str-v6-bool-listdict"><code>table(file: str, v6: bool) -&gt; list[dict]</code><a class="headerlink" href="#tablefile-str-v6-bool-listdict" title="Link to this section">#</a></h3>
+<p>Read established TCP connections from a <code>/proc/net/tcp*</code> file.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>file</code>: <code>/proc/net/tcp</code> or <code>/proc/net/tcp6</code>.</li>
+<li><code>v6</code>: Whether the file is the IPv6 table.</li>
+</ul>
+<p><strong>Returns:</strong> <code>[{inode, ip, port}, ...]</code> for the remote end of each ESTABLISHED socket. IPv4-mapped IPv6 addresses are converted to IPv4. Empty if the file cannot be read.</p>
+<h3 id="poll-dict"><code>poll() -&gt; dict</code><a class="headerlink" href="#poll-dict" title="Link to this section">#</a></h3>
+<p>One pass: connections owned by processes under a watched agent.</p>
+<p>Matches socket inodes in <code>/proc/&lt;pid&gt;/fd</code> to the tables from <code>table</code>. Only your own
+processes' descriptors are readable, so only those appear.</p>
+<p><strong>Returns:</strong> <code>{"&lt;pid&gt;&gt;&lt;ip&gt;:&lt;port&gt;": {pid, remote, cmd, claude, agent}}</code>, loopback excluded.</p>
+<h3 id="async-runadd-interval-float-10"><code>async run(add, interval: float = 1.0)</code><a class="headerlink" href="#async-runadd-interval-float-10" title="Link to this section">#</a></h3>
+<p>Poll <code>poll</code> and emit <code>net</code> <code>connect</code> and <code>close</code> events for the difference.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>add</code>: The coroutine that stores an event.</li>
+<li><code>interval</code>: Seconds between polls.</li>
+</ul>
+<h2 id="benthamcollectorstranscript"><code>bentham.collectors.transcript</code><a class="headerlink" href="#benthamcollectorstranscript" title="Link to this section">#</a></h2>
+<p>Tail the newest Claude Code transcript: tool calls and token usage, no hooks needed.</p>
+<h3 id="async-runadd"><code>async run(add)</code><a class="headerlink" href="#async-runadd" title="Link to this section">#</a></h3>
+<p>Follow the newest Claude Code transcript under <code>~/.claude/projects</code> and emit events.</p>
+<p>For each assistant message: a <code>transcript</code> <code>tool_use</code> event per tool call (input redacted by
+<code>bentham.redact.safe_input</code>) and one <code>usage</code> event with the token counts. Starts at the
+end of the file, so only new activity appears. The transcript's own timestamp is used for <code>t</code>.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>add</code>: The coroutine that stores an event.</li>
+</ul>
+<h2 id="benthamcollectorskiro"><code>bentham.collectors.kiro</code><a class="headerlink" href="#benthamcollectorskiro" title="Link to this section">#</a></h2>
+<p>Kiro CLI: tail the newest session under ~/.kiro/sessions/cli/*.jsonl (live only).
+Lines look like {kind: Prompt|AssistantMessage|ToolResults, data:{content:[{kind:'toolUse'|'toolResult'|'text', data}]}}.
+Kiro tool names are mapped to Claude's so the rules apply; the original stays in <code>tool_raw</code>.</p>
+<h3 id="async-runadd_1"><code>async run(add)</code><a class="headerlink" href="#async-runadd_1" title="Link to this section">#</a></h3>
+<p>Follow the newest Kiro CLI session file and emit <code>tool_use</code> and <code>tool_result</code> events.</p>
+<p>Active only while the <code>kiro</code> agent is enabled in <code>agents.json</code>. Kiro's tool names are mapped
+to Claude's (<code>shell</code> becomes <code>Bash</code> and so on) so the alert rules apply; the original is kept in
+<code>tool_raw</code> and the model's stated reason in <code>purpose</code>. The session's working directory is read
+from the sibling <code>.json</code> file.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>add</code>: The coroutine that stores an event.</li>
+</ul>
+<h2 id="benthamcollectorsproxy"><code>bentham.collectors.proxy</code><a class="headerlink" href="#benthamcollectorsproxy" title="Link to this section">#</a></h2>
+<p>Logging reverse proxy for LLM servers that speak HTTP: Ollama, LM Studio, any OpenAI-compatible API.
+Point your client at the proxy port. It forwards unchanged and records ONLY metadata: model, endpoint, token counts, timing.
+Prompts, replies and Authorization headers are never stored.</p>
+<h3 id="usage_fromtext-str"><code>usage_from(text: str)</code><a class="headerlink" href="#usage_fromtext-str" title="Link to this section">#</a></h3>
+<p>Last JSON object in a body that carries token counts (Ollama NDJSON, OpenAI JSON or SSE).</p>
+<h3 id="make_appagent-str-upstream-str-add-quart"><code>make_app(agent: str, upstream: str, add) -&gt; Quart</code><a class="headerlink" href="#make_appagent-str-upstream-str-add-quart" title="Link to this section">#</a></h3>
+<p>Build the forwarding app for one proxied agent.</p>
+<p>Every request is forwarded to <code>upstream</code> unchanged (minus hop-by-hop headers) and the reply is
+streamed back. Only metadata is recorded, once the reply ends: method, endpoint, model, stream
+flag, status, duration, time to first byte, and token counts and speed when the reply carries them.
+Request and reply bodies and the <code>Authorization</code> header are never stored. An unreachable
+upstream gives the client a 502 and an <code>llm</code> <code>error</code> event.</p>
+<p><strong>Args:</strong></p>
+<ul>
+<li><code>agent</code>: The agent name recorded on each event.</li>
+<li><code>upstream</code>: Base URL of the real server.</li>
+<li><code>add</code>: The coroutine that stores an event.</li>
+</ul>
+<p><strong>Returns:</strong> A Quart app; serve it on the agent's proxy port.</p>
+<h3 id="async-runadd-interval-float-20"><code>async run(add, interval: float = 2.0)</code><a class="headerlink" href="#async-runadd-interval-float-20" title="Link to this section">#</a></h3>
+<p>Open and close listeners as agents.json changes: no restart needed.</p></article>
+        
+          <hr class="my-5">
+          <div class="d-flex justify-content-between gap-3">
+            
+              <a class="btn btn-outline-secondary" href="../configuration-reference/">&larr; Configuration reference</a>
+            
+            
+              <a class="btn btn-outline-secondary" href="../javascript/">JavaScript &rarr;</a>
+            
+          </div>
+        
+      </main>
+    </div>
+  </div>
+
+  <footer class="border-top mt-4 py-3">
+    <div class="container-fluid small text-muted d-flex flex-wrap justify-content-between gap-2">
+      <span>Bentham · Apache-2.0 · docs AI-generated, unreviewed</span>
+      <span>Built with MkDocs + Bootstrap 5. <a href="https://github.com/dfoulks1/bentham">Source</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      // Restore saved theme before paint-sensitive work.
+      var root = document.documentElement;
+      var saved = localStorage.getItem('docs-theme');
+      if (saved) root.setAttribute('data-bs-theme', saved);
+
+      // Make Markdown tables look like Bootstrap tables.
+      document.querySelectorAll('.docs-content table').forEach(function (t) {
+        t.classList.add('table', 'table-sm', 'table-striped', 'table-bordered', 'align-middle');
+        if (!t.parentElement.classList.contains('table-responsive')) {
+          var wrap = document.createElement('div');
+          wrap.className = 'table-responsive';
+          t.parentNode.insertBefore(wrap, t);
+          wrap.appendChild(t);
+        }
+      });
+
+      // A Copy button on every listing.
+      document.querySelectorAll('.docs-content pre').forEach(function (pre) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-light copy-btn';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', function () {
+          var code = pre.querySelector('code') || pre;
+          navigator.clipboard.writeText(code.innerText.replace(/\n$/, '')).then(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+          });
+        });
+        pre.classList.add('has-copy');
+        pre.appendChild(btn);
+      });
+
+      // Theme toggle .
+      var btn = document.getElementById('theme-toggle');
+      if (btn) btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-bs-theme', next);
+        localStorage.setItem('docs-theme', next);
+      });
+
+    })();
+  </script>
+</body>
+</html>

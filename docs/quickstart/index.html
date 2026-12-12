@@ -1,0 +1,331 @@
+
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick start · Bentham</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="A local, read-only dashboard for watching AI coding agents: tool calls, files, processes, connections, tokens and alerts.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Quick start · Bentham">
+  <meta property="og:description" content="A local, read-only dashboard for watching AI coding agents: tool calls, files, processes, connections, tokens and alerts.">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/pygments.css"><link rel="stylesheet" href="../css/custom.css">
+</head>
+<body>
+  
+<nav class="navbar navbar-expand-lg sticky-top site-nav">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold" href="..">
+      <span class="brand-mark me-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 200 200" role="img" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="120.0" cy="120.0" r="98" />
+  <circle cx="120.0" cy="120.0" r="84" />
+  <line x1="204.00" y1="120.00" x2="218.00" y2="120.00" />
+  <line x1="192.75" y1="162.00" x2="204.87" y2="169.00" />
+  <line x1="162.00" y1="192.75" x2="169.00" y2="204.87" />
+  <line x1="120.00" y1="204.00" x2="120.00" y2="218.00" />
+  <line x1="78.00" y1="192.75" x2="71.00" y2="204.87" />
+  <line x1="47.25" y1="162.00" x2="35.13" y2="169.00" />
+  <line x1="36.00" y1="120.00" x2="22.00" y2="120.00" />
+  <line x1="47.25" y1="78.00" x2="35.13" y2="71.00" />
+  <line x1="78.00" y1="47.25" x2="71.00" y2="35.13" />
+  <line x1="120.00" y1="36.00" x2="120.00" y2="22.00" />
+  <line x1="162.00" y1="47.25" x2="169.00" y2="35.13" />
+  <line x1="192.75" y1="78.00" x2="204.87" y2="71.00" />
+  <defs>
+    <clipPath id="rotunda-clip"><circle cx="120.0" cy="120.0" r="83" /></clipPath>
+  </defs>
+  <g clip-path="url(#rotunda-clip)">
+    <path d="M 96 76 C 98 54, 134 52, 144 72" />
+    <path d="M 66 88 C 63 74, 90 70, 122 72 C 152 74, 178 78, 174 90 C 171 99, 156 98, 144 94" />
+    <path d="M 66 88 C 68 99, 82 102, 92 100" />
+    <path d="M 88 94 C 80 110, 78 128, 82 142" />
+    <path d="M 95 98 C 90 114, 88 130, 92 144" />
+    <path d="M 148 92 C 156 108, 158 126, 152 140" />
+    <path d="M 142 96 C 148 112, 148 128, 142 140" />
+    <path d="M 94 98 C 92 124, 102 142, 120 144 C 134 145, 144 130, 144 110" />
+    <path d="M 104 108 A 6.5 6.5 0 1 0 104 107.9 Z" />
+    <path d="M 125 108 A 6.5 6.5 0 1 0 125 107.9 Z" />
+    <path d="M 110.5 107 Q 114.5 104.5 118.5 107" />
+    <path d="M 131.5 107 L 144 104.5" />
+    <path d="M 114.5 108 L 112 120 Q 115 123 118.5 120" />
+    <path d="M 109 129 Q 116 131 123 129" />
+    <path d="M 113 135 Q 117 136 120 135" />
+    <path d="M 100 143 L 110 155 L 120 146 L 130 155 L 138 142" />
+    <path d="M 112 155 L 108 186" />
+    <path d="M 126 155 L 130 186" />
+    <path d="M 119 153 L 119 184" />
+    <path d="M 92 145 L 86 164 L 96 170 L 92 194" />
+    <path d="M 144 143 L 150 162 L 140 168 L 144 194" />
+    <path d="M 88 154 C 66 162, 54 176, 48 196" />
+    <path d="M 150 152 C 172 160, 184 174, 190 196" />
+  </g>
+</svg></span>Bentham
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#site-nav" aria-controls="site-nav"
+            aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="site-nav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        
+          
+            <li class="nav-item">
+              <a class="nav-link "
+                 
+                 href="..">Home</a>
+            </li>
+          
+        
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle active"
+                 href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Guide
+              </a>
+              <ul class="dropdown-menu">
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../overview/">Overview</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item active"
+                       href="./">Quick start</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../configuration/">Configuration</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../cli/">Command line</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../web-ui/">The web UI</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../events-and-search/">Events, database and search</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../http-api/">HTTP API</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../security/">Alerts, redaction and the guarantee</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../extending/">Extending Bentham</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../troubleshooting/">Limits and troubleshooting</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../status/">Verification status</a>
+                  </li>
+                
+              </ul>
+            </li>
+          
+        
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle "
+                 href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Reference
+              </a>
+              <ul class="dropdown-menu">
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../configuration-reference/">Configuration reference</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../python/">Python</a>
+                  </li>
+                
+                  <li>
+                    <a class="dropdown-item "
+                       href="../javascript/">JavaScript</a>
+                  </li>
+                
+              </ul>
+            </li>
+          
+        
+      </ul>
+      <ul class="navbar-nav">
+        
+          <li class="nav-item">
+            <a class="nav-link" href="https://github.com/dfoulks1/bentham"
+               target="_blank" rel="noopener noreferrer">
+              <i class="bi bi-github"></i> GitHub
+            </a>
+          </li>
+        
+        <li class="nav-item d-flex align-items-center">
+          <button class="btn btn-sm btn-outline-secondary ms-lg-2" id="theme-toggle"
+                  type="button" title="Toggle light/dark" aria-label="Toggle theme">
+            <i class="bi bi-circle-half"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="docs-grid with-toc">
+      
+        <aside class="d-none d-lg-block docs-toc">
+          <div class="position-sticky py-5" style="top: 3.5rem; max-height: calc(100vh - 3.5rem); overflow-y: auto;">
+            <h6 class="text-uppercase small text-body-secondary fw-semibold mb-3">On this page</h6>
+            <ul class="nav flex-column docs-toc-list">
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#install-and-run">Install and run</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#check-it">Check it</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#undo-it">Undo it</a>
+      
+    </li>
+  
+    <li class="nav-item">
+      <a class="nav-link py-1 px-0" href="#other-agents">Other agents</a>
+      
+    </li>
+  
+</ul>
+          </div>
+        </aside>
+      
+      <main class="py-5 docs-content">
+        
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+              <li class="breadcrumb-item"><a href="..">Home</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Quick start</li>
+            </ol>
+          </nav>
+        
+        <article><h1 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Link to this section">#</a></h1>
+<h2 id="install-and-run">Install and run<a class="headerlink" href="#install-and-run" title="Link to this section">#</a></h2>
+<p>From a checkout (this is the supported route today):</p>
+<pre class="highlight"><code>uv sync
+uv run bentham up</code></pre>
+<p><code>uv sync</code> creates <code>.venv</code> from <code>uv.lock</code>. Once the package is published to PyPI the same will work with no checkout: <code>uvx bentham up</code>. It is not published yet.</p>
+<p><code>up</code> does two things: <code>enable</code> (adds the hook and the telemetry settings to <code>~/.claude/settings.json</code>, after saving a timestamped backup) and <code>start</code> (runs the server in the background).</p>
+<p>Open <code>http://127.0.0.1:7777</code>.</p>
+<p><strong>Restart Claude Code</strong> after the first <code>enable</code>. Hooks and environment variables are read at session start.</p>
+<h2 id="check-it">Check it<a class="headerlink" href="#check-it" title="Link to this section">#</a></h2>
+<pre class="highlight"><code>bentham status</code></pre>
+<p>shows whether the settings are enabled, whether the server is running and answering, which agents are on, the database path and size, and the config file in use.</p>
+<h2 id="undo-it">Undo it<a class="headerlink" href="#undo-it" title="Link to this section">#</a></h2>
+<pre class="highlight"><code>bentham down</code></pre>
+<p>stops the server and removes exactly what <code>enable</code> added, restoring any value it replaced. Restart Claude Code afterwards. Your data stays in the data directory until you delete it.</p>
+<h2 id="other-agents">Other agents<a class="headerlink" href="#other-agents" title="Link to this section">#</a></h2>
+<pre class="highlight"><code>bentham enable --kiro --ollama --lmstudio --gpt</code></pre>
+<p>See the command-line section for what each one watches.</p></article>
+        
+          <hr class="my-5">
+          <div class="d-flex justify-content-between gap-3">
+            
+              <a class="btn btn-outline-secondary" href="../overview/">&larr; Overview</a>
+            
+            
+              <a class="btn btn-outline-secondary" href="../configuration/">Configuration &rarr;</a>
+            
+          </div>
+        
+      </main>
+    </div>
+  </div>
+
+  <footer class="border-top mt-4 py-3">
+    <div class="container-fluid small text-muted d-flex flex-wrap justify-content-between gap-2">
+      <span>Bentham · Apache-2.0 · docs AI-generated, unreviewed</span>
+      <span>Built with MkDocs + Bootstrap 5. <a href="https://github.com/dfoulks1/bentham">Source</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      // Restore saved theme before paint-sensitive work.
+      var root = document.documentElement;
+      var saved = localStorage.getItem('docs-theme');
+      if (saved) root.setAttribute('data-bs-theme', saved);
+
+      // Make Markdown tables look like Bootstrap tables.
+      document.querySelectorAll('.docs-content table').forEach(function (t) {
+        t.classList.add('table', 'table-sm', 'table-striped', 'table-bordered', 'align-middle');
+        if (!t.parentElement.classList.contains('table-responsive')) {
+          var wrap = document.createElement('div');
+          wrap.className = 'table-responsive';
+          t.parentNode.insertBefore(wrap, t);
+          wrap.appendChild(t);
+        }
+      });
+
+      // A Copy button on every listing.
+      document.querySelectorAll('.docs-content pre').forEach(function (pre) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-light copy-btn';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', function () {
+          var code = pre.querySelector('code') || pre;
+          navigator.clipboard.writeText(code.innerText.replace(/\n$/, '')).then(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+          });
+        });
+        pre.classList.add('has-copy');
+        pre.appendChild(btn);
+      });
+
+      // Theme toggle .
+      var btn = document.getElementById('theme-toggle');
+      if (btn) btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-bs-theme', next);
+        localStorage.setItem('docs-theme', next);
+      });
+
+    })();
+  </script>
+</body>
+</html>

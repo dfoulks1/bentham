@@ -37,7 +37,7 @@ from pathlib import Path
 
 from quart import Quart, Response, jsonify, redirect, request, send_from_directory
 
-from . import __version__, collectors, docs, search
+from . import __version__, collectors, docs, rules, search
 from .config import db_path
 from .store import Store
 
@@ -62,7 +62,16 @@ def _hostname(host: str) -> str:
     return host.split(":")[0]
 
 
-def create_app(store: Store | None = None, run_collectors: bool = True) -> Quart:
+class Bentham(Quart):
+    """The application, with the shared state the routes and the CLI use (declared here so type checkers know it)."""
+
+    store: Store
+    stop_event: asyncio.Event
+    restart: bool
+    started: float
+
+
+def create_app(store: Store | None = None, run_collectors: bool = True) -> Bentham:
     """Build the Quart application.
 
     The returned app carries three extra attributes used by the command line:
@@ -82,7 +91,7 @@ def create_app(store: Store | None = None, run_collectors: bool = True) -> Quart
         The configured application. Serve it with Hypercorn, or drive it with
         ``app.test_client()``.
     """
-    app = Quart(__name__, static_folder=None)
+    app = Bentham(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 5_000_000  # OTLP bodies
     app.store = store or Store()
     app.stop_event = asyncio.Event()
@@ -323,6 +332,56 @@ def create_app(store: Store | None = None, run_collectors: bool = True) -> Quart
             return Response("no such section", status=404)
 
     # ---- static files: only the front end, only .html/.js/.css
+    # ---- rules: the built-in catalog and the user's own
+    @app.route("/api/rules", methods=["GET", "POST"])
+    async def api_rules():
+        """List the rules, or create a custom one.
+
+        GET returns ``{builtin, custom, hits, days}``: the built-in catalog (see :func:`bentham.rules.catalog`),
+        the custom rules, and how often each alert rule fired in the last 7 days (``hits[rule] = {count, last}``).
+        POST takes a rule (see :func:`bentham.rules.clean_rule`) and returns it with its ``id`` (201), or 400 with
+        ``{"error"}`` when it is invalid or its name is taken.
+        """
+        if request.method == "GET":
+            since = int(time.time() * 1000) - 7 * 86_400_000
+            return jsonify({"builtin": rules.catalog(), "custom": await app.store.rules_list(), "hits": await app.store.rule_hits(since), "days": 7})
+        try:
+            return jsonify(await app.store.rule_add(await request.get_json(silent=True) or {})), 201
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+
+    @app.route("/api/rules/<int:rid>", methods=["PUT", "DELETE"])
+    async def api_rule(rid):
+        """Replace (PUT) or delete (DELETE) one custom rule. 404 if the id is unknown, 400 if the new fields are invalid."""
+        if request.method == "DELETE":
+            return (jsonify({}), 200) if await app.store.rule_delete(rid) else (jsonify({"error": "no such rule"}), 404)
+        try:
+            r = await app.store.rule_update(rid, await request.get_json(silent=True) or {})
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+        return (jsonify(r), 200) if r else (jsonify({"error": "no such rule"}), 404)
+
+    @app.route("/api/rules/try", methods=["POST"])
+    async def api_rule_try():
+        """Try a rule without saving it. Body: ``{"rule": {...}, "sample": {"tool", "command", "file_path"}}`` (sample optional).
+        Returns the sample verdict and how many of the last 5000 tool calls the rule would have matched, with examples."""
+        b = await request.get_json(silent=True) or {}
+        try:
+            return jsonify(await app.store.rule_try(b.get("rule") or {}, b.get("sample")))
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+
+    # ---- pages
+    @app.route("/explore")
+    async def explore():
+        """The search and charts page."""
+        return await send_from_directory(STATIC, "explore.html")
+
+    @app.route("/rules")
+    async def rules_page():
+        """The security rules page."""
+        return await send_from_directory(STATIC, "rules.html")
+
     @app.route("/panels.json")
     async def panels():
         """List the panel modules the dashboard should load (files in ``static/panels`` not starting with ``_``)."""

@@ -4,7 +4,25 @@ version = "0.1.0"
 description = "Local, read-only dashboard for watching AI coding agents: tool calls, files, processes, connections, tokens, alerts."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Bentham contributors" }]
+keywords = ["ai", "agents", "claude", "monitoring", "observability", "security", "sqlite"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Web Environment",
+  "Framework :: AsyncIO",
+  "Intended Audience :: Developers",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Security",
+  "Topic :: System :: Monitoring",
+]
 dependencies = [
   "quart>=0.19",
   "hypercorn>=0.16",
@@ -14,6 +32,9 @@ dependencies = [
   "markdown>=3.5",
   "tomli>=2; python_version < '3.11'",
 ]
+
+[project.urls]
+Repository = "https://github.com/dfoulks1/bentham"
 
 [project.optional-dependencies]
 test = ["pytest>=8", "pytest-asyncio>=0.23"]
@@ -32,3 +53,17 @@ packages = ["src/bentham"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 200
+target-version = "py310"
+extend-exclude = [".venv-qa"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "ASYNC"]
+ignore = ["E501", "SIM105", "ASYNC230", "ASYNC221"]  # try/except/pass is deliberate in the hook; brief blocking file reads in async code are small local files
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+disable_error_code = ["var-annotated", "union-attr", "annotation-unchecked"]  # inference noise; the code is not annotated throughout

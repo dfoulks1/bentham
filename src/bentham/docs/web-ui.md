@@ -61,3 +61,11 @@ These controls only work from the dashboard on this machine: the server refuses 
 ## Export
 
 The Export menu downloads events as JSON Lines, a JSON array or CSV, optionally limited to one source or to rows matching the filter text.
+
+## Search and charts
+
+The magnifier icon opens `/explore`. Type a query (the same syntax as the filter box: `tool:Bash severity:high rm -rf`), pick a time range, and the page shows matching events, two charts (events by source, tokens in and out) and facet chips. Click a chip to add that value to the query. Click a row to see the full stored event. The query and range live in the page address, so a search can be bookmarked.
+
+## Rules
+
+The shield icon opens `/rules`. It lists the built-in alert rules with the patterns they use and how often each fired in the last 7 days. Below that you can add your own: watch for **a command being run** or **a file being edited**, matching by `contains`, `glob` (files) or `regex`, at a level you choose. Try runs the rule against your recent tool calls before you save it. Custom rules are stored in the database, take effect on the next tool call, and raise alerts named `custom:<name>`. Regular expressions run on the server for every tool call, so keep them simple.

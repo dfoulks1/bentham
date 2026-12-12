@@ -1,13 +1,9 @@
 import json
 import os
 import subprocess
-from pathlib import Path
-
-import pytest
 
 from bentham import redact, rules, search
 from bentham.app import create_app
-
 
 
 def test_safe_input_drops_bodies():

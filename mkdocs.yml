@@ -1,0 +1,58 @@
+site_name: Bentham
+site_description: "A local, read-only dashboard for watching AI coding agents: tool calls, files, processes, connections, tokens and alerts."
+site_author: Bentham contributors
+copyright: Bentham · Apache-2.0 · docs AI-generated, unreviewed
+site_url: https://bentham.voltpop.com/
+
+repo_name: dfoulks1/bentham
+repo_url: https://github.com/dfoulks1/bentham
+
+# The pages are not written here. tools/site.py stages them from the package's own documentation
+# (src/bentham/docs plus the generated Python, JavaScript and configuration reference), the same text
+# `bentham --docs` prints and the dashboard's /help shows, then runs `mkdocs build`. The build is
+# written to docs/ so GitHub Pages can serve it from main /docs. site/ holds only what is the site's own:
+# theme, CSS, favicon, home page, CNAME.
+docs_dir: .site-src
+site_dir: docs
+
+theme:
+  name: null
+  custom_dir: site/theme
+  static_templates:
+    - 404.html
+
+extra_css:
+  - css/pygments.css
+  - css/custom.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: "#"
+      permalink_title: Link to this section
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Guide:
+      - Overview: overview.md
+      - Quick start: quickstart.md
+      - Configuration: configuration.md
+      - Command line: cli.md
+      - The web UI: web-ui.md
+      - Events, database and search: events-and-search.md
+      - HTTP API: http-api.md
+      - Alerts, redaction and the guarantee: security.md
+      - Extending Bentham: extending.md
+      - Limits and troubleshooting: troubleshooting.md
+      - Verification status: status.md
+  - Reference:
+      - Configuration reference: configuration-reference.md
+      - Python: python.md
+      - JavaScript: javascript.md

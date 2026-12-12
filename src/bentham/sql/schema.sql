@@ -46,3 +46,18 @@ CREATE TABLE IF NOT EXISTS widget_layout (
 );
 
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+-- Alert rules the user defines: "tell me when an AI runs this command or edits that file".
+CREATE TABLE IF NOT EXISTS custom_rules (
+  id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  name     TEXT    NOT NULL UNIQUE,
+  kind     TEXT    NOT NULL CHECK (kind IN ('command', 'file')),
+  match    TEXT    NOT NULL DEFAULT 'contains' CHECK (match IN ('contains', 'glob', 'regex')),
+  pattern  TEXT    NOT NULL,
+  scope    TEXT    NOT NULL DEFAULT 'edit' CHECK (scope IN ('edit', 'any')),  -- file rules: edit tools only, or any tool and shell mention
+  severity TEXT    NOT NULL DEFAULT 'high' CHECK (severity IN ('high', 'medium', 'low', 'info')),
+  message  TEXT,
+  enabled  INTEGER NOT NULL DEFAULT 1,
+  created  INTEGER NOT NULL,
+  updated  INTEGER NOT NULL
+);

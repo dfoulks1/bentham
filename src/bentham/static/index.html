@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>bentham</title>
+<title>Bentham</title>
 <link rel=stylesheet href="/style.css">
 <script src="/theme.js"></script>
 <script src="/icons.js"></script>
 <header>
-  <h1 id=conn class=off><span class=dot></span>bentham</h1><span id=state>connecting…</span>
+  <h1 id=conn class=off><span class=dot></span>Bentham</h1><span id=state>connecting…</span>
   <div class=controls>
     <select id=agentsel title="Show one agent only"><option value="">all agents</option></select>
     <input id=filter placeholder="Filter rows…  ( / )" autocomplete=off>
@@ -14,6 +14,8 @@
     <button id=fold class=ib data-icon=fold title="Collapse all tiles" aria-label="Collapse all"></button><button id=unfold class=ib data-icon=unfold title="Expand all tiles" aria-label="Expand all"></button><button id=resetlayout class=ib data-icon=reset title="Reset the layout: order, sizes and folds" aria-label="Reset layout"></button>
     <span class=sep></span>
     <div id=theme class=seg role=radiogroup aria-label="Theme"><button class=ib data-theme=system data-icon=system title="Theme: follow the system" aria-label="System theme"></button><button class=ib data-theme=dark data-icon=moon title="Theme: dark" aria-label="Dark theme"></button><button class=ib data-theme=light data-icon=sun title="Theme: bright" aria-label="Bright theme"></button></div>
+    <a href="/explore" title="Search and charts" aria-label="Search"><button class=ib data-icon=search tabindex=-1></button></a><a href="/rules" title="Security rules" aria-label="Rules"><button class=ib data-icon=shield tabindex=-1></button></a>
+    <span class=sep></span>
     <a href="/help/overview" title="Documentation" aria-label="Help"><button class=ib data-icon=help tabindex=-1></button></a>
     <div id=svc><button id=svcbtn class=ib data-icon=power title="Service: status, restart, stop" aria-label="Service"></button><div id=svcmenu><div id=svcinfo>…</div><button id=svcrestart data-icon=restart data-word=Restart></button><button id=svcstop class=danger data-icon=stop data-word=Stop></button></div></div>
     <div id=exp><button id=expbtn class=ib data-icon=download title="Export events" aria-label="Export"></button><div id=expmenu>
@@ -27,7 +29,7 @@
 <nav id=tabs></nav>
 <div id=stats></div>
 <div id=grid></div>
-<div id=stopped><div><h2>bentham is stopped</h2><p>Monitoring is off. Start it again from a terminal:</p><p><code>bentham start</code></p></div></div>
+<div id=stopped><div><h2>Bentham is stopped</h2><p>Monitoring is off. Start it again from a terminal:</p><p><code>bentham start</code></p></div></div>
 <div id=modal><aside id=drawer><div class=bar2><b id=dtitle>Event</b><span class=sp></span><button id=dprev title="Earlier row (↓)">▲</button><button id=dnext title="Later row (↑)">▼</button><button id=dcopy>Copy</button><a id=dperm target=_blank><button>Open page ↗</button></a><button id=dclose>✕</button></div><div id=dbody class=report></div></aside></div>
 <script>BenthamIcons.hydrate()</script>
 <script type=module src="/app.js"></script>

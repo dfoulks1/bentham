@@ -2,6 +2,7 @@
 import asyncio
 import os
 import re
+from pathlib import Path
 
 from ..redact import redact
 from .procs import snapshot
@@ -54,7 +55,7 @@ def table(file: str, v6: bool) -> list[dict]:
         ``[{inode, ip, port}, ...]`` for the remote end of each ESTABLISHED socket. IPv4-mapped IPv6 addresses are converted to IPv4. Empty if the file cannot be read.
     """
     try:
-        lines = open(file).read().split("\n")[1:]
+        lines = Path(file).read_text().split("\n")[1:]
     except OSError:
         return []
     out = []

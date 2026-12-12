@@ -26,7 +26,7 @@ def redact(s) -> str:
     """
     out = str(s)
     for pat in PATTERNS:
-        out = pat.sub(lambda m: (m.group(1) + "[REDACTED]") if pat.groups else "[REDACTED]", out)
+        out = pat.sub(r"\1[REDACTED]" if pat.groups else "[REDACTED]", out)
     return out[:400]
 
 

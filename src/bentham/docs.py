@@ -73,6 +73,7 @@ def fmt_doc(doc: str | None) -> str:
     """
     if not doc:
         return ""
+    doc = re.sub(r":(?:func|class|data|mod|meth|attr|exc|obj):`~?([^`]+)`", r"`\1`", doc)  # Sphinx roles read as plain code
     out: list[str] = []
     mode, buf = None, []
 
@@ -118,17 +119,17 @@ def fmt_doc(doc: str | None) -> str:
 
 
 # ---------------------------------------------------------------- Python reference
-def _sig(node: ast.AST) -> str:
+def _sig(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
     a = node.args
     parts = []
     pos = a.posonlyargs + a.args
     defaults = [None] * (len(pos) - len(a.defaults)) + list(a.defaults)
-    for arg, d in zip(pos, defaults):
+    for arg, d in zip(pos, defaults, strict=True):
         s = arg.arg + (f": {ast.unparse(arg.annotation)}" if arg.annotation else "")
         parts.append(s + (f" = {ast.unparse(d)}" if d is not None else ""))
     if a.vararg:
         parts.append("*" + a.vararg.arg)
-    for arg, d in zip(a.kwonlyargs, a.kw_defaults):
+    for arg, d in zip(a.kwonlyargs, a.kw_defaults, strict=True):
         s = arg.arg + (f": {ast.unparse(arg.annotation)}" if arg.annotation else "")
         parts.append(s + (f" = {ast.unparse(d)}" if d is not None else ""))
     if a.kwarg:
@@ -138,12 +139,12 @@ def _sig(node: ast.AST) -> str:
     return f"({', '.join(parts)}){ret}"
 
 
-def _routes(node: ast.AST) -> list[str]:
+def _routes(node: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
     out = []
     for d in node.decorator_list:
         if isinstance(d, ast.Call) and getattr(d.func, "attr", "") == "route" and d.args and isinstance(d.args[0], ast.Constant):
             methods = next((ast.literal_eval(k.value) for k in d.keywords if k.arg == "methods"), ["GET"])
-            out.append(f"`{'/'.join(methods)} {d.args[0].value}`")
+            out.append(f"`{'/'.join(methods)} {str(d.args[0].value)}`")
     return out
 
 
@@ -214,7 +215,8 @@ def _jsdoc_md(block: str) -> str:
         elif ln.startswith("@typedef"):
             mode = None  # the name is the heading
         elif ln.startswith("@type"):
-            text.append("Type: `" + (re.match(r"@type\s+\{([^}]*)\}", ln) or [None, "?"])[1] + "`")
+            tm = re.match(r"@type\s+\{([^}]*)\}", ln)
+            text.append("Type: `" + (tm.group(1) if tm else "?") + "`")
             mode = None
         elif ln.startswith("@see"):
             text.append("See " + ln[4:].strip())
@@ -379,7 +381,7 @@ def render_html(md: str) -> tuple[str, list[dict]]:
     import markdown
 
     m = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"], extension_configs={"toc": {"toc_depth": "1-3"}})
-    return m.convert(md), m.toc_tokens
+    return m.convert(md), m.toc_tokens  # type: ignore[attr-defined]  # added by the toc extension
 
 
 def html(section: str | None = None) -> tuple[str, list[dict]]:
@@ -404,11 +406,11 @@ def page(section: str) -> str:
         nav = "".join(f'<li{" class=cur" if k == section else ""}><a href="/help/{k}">{t}</a>' + ("<ul>" + "".join(f'<li><a href="#{h["id"]}">{h["name"]}</a></li>' for t0 in toc for h in t0["children"][:40] if h["level"] == 2) + "</ul>" if k == section else "") + "</li>" for k, t in titles.items())
         c["pages"][section] = f"""<!doctype html>
 <html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>bentham: {titles[section]}</title>
+<title>Bentham: {titles[section]}</title>
 <link rel=stylesheet href="/style.css">
 <script src="/theme.js"></script>
 <script src="/icons.js"></script>
-<header><h1><span class=dot></span><a href="/" style="color:inherit;text-decoration:none">bentham</a></h1><span id=state>help</span>
+<header><h1><span class=dot></span><a href="/" style="color:inherit;text-decoration:none">Bentham</a></h1><span id=state>help</span>
   <div class=controls><a href="/" title="Back to the dashboard" aria-label="Dashboard"><button class=ib data-icon=back tabindex=-1></button></a>
   <div id=theme class=seg role=radiogroup aria-label="Theme"><button class=ib data-theme=system data-icon=system title="Theme: follow the system" aria-label="System theme"></button><button class=ib data-theme=dark data-icon=moon title="Theme: dark" aria-label="Dark theme"></button><button class=ib data-theme=light data-icon=sun title="Theme: bright" aria-label="Bright theme"></button></div></div></header>
 <div class=helpwrap><nav class=helptoc><ul>{nav}</ul></nav><main class=doc>{body}</main></div>

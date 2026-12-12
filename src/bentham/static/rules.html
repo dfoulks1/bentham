@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Bentham: rules</title>
+<link rel=stylesheet href="/style.css">
+<script src="/theme.js"></script>
+<script src="/icons.js"></script>
+<header>
+  <h1><span class=dot></span><a href="/" style="color:inherit;text-decoration:none">Bentham</a></h1><span id=state>rules</span>
+  <div class=controls>
+    <a href="/" title="Dashboard" aria-label="Dashboard"><button class=ib data-icon=grid tabindex=-1></button></a>
+    <a href="/explore" title="Search and charts" aria-label="Search"><button class=ib data-icon=search tabindex=-1></button></a>
+    <span class=sep></span>
+    <div id=theme class=seg role=radiogroup aria-label="Theme"><button class=ib data-theme=system data-icon=system title="Theme: follow the system" aria-label="System theme"></button><button class=ib data-theme=dark data-icon=moon title="Theme: dark" aria-label="Dark theme"></button><button class=ib data-theme=light data-icon=sun title="Theme: bright" aria-label="Bright theme"></button></div>
+    <a href="/help/alerts-redaction-and-the-guarantee" title="About alerts" aria-label="Help"><button class=ib data-icon=help tabindex=-1></button></a>
+  </div>
+</header>
+<main class=page>
+  <div class=card>
+    <h2 id=fh>New rule</h2>
+    <form id=f class=form>
+      <div><label for=name>Name</label><input id=name required maxlength=80 placeholder="no prod env edits"></div>
+      <div><label for=kind>Watch for</label><select id=kind><option value=command>a command being run</option><option value=file>a file being edited</option></select></div>
+      <div><label for=match>Match</label><select id=match></select></div>
+      <div id=scopebox><label for=scope>Which tools</label><select id=scope><option value=edit>edits only (Edit, Write, ...)</option><option value=any>any tool, and shell mentions</option></select></div>
+      <div><label for=severity>Level</label><select id=severity><option>high</option><option>medium</option><option>low</option><option>info</option></select></div>
+      <div class=wide><label for=pattern>Pattern</label><input id=pattern required maxlength=500 autocomplete=off></div>
+      <div class=wide><label for=message>Message (optional)</label><input id=message maxlength=300 placeholder="shown on the alert instead of the default text"></div>
+      <div class=wide><label for=sample>Try a sample (a command, or a path)</label><input id=sample autocomplete=off placeholder="git push --force origin main     or     /srv/app/prod.env"></div>
+      <div class=wide bar style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type=button id=try class=ib data-icon=search title="Try against recent history before saving" aria-label="Try"></button>
+        <button type=submit id=save class=ib data-icon=plus title="Save the rule" aria-label="Save"></button>
+        <button type=button id=cancel class=ib data-icon=back title="Cancel editing" aria-label="Cancel" hidden></button>
+        <span id=msg class=note></span>
+      </div>
+    </form>
+    <p class=note>Command rules look at the shell command. File rules look at the path an edit tool is given; with "any tool" they also fire when a command names the path (so <code>cat prod.env</code> matches <code>*.env</code>). New rules apply to the next tool call; they are not run on old events (use Try for that).</p>
+  </div>
+  <div class=card><h2>Your rules</h2><table class=rtable><thead><tr><th>Name<th>Watches<th>Level<th>Fired (7 d)<th></tr></thead><tbody id=custom></tbody></table><p class=note id=none></p></div>
+  <div class=card><h2>Built-in rules</h2><table class=rtable><thead><tr><th>Rule<th>Level<th>Applies to<th>What it catches<th>Fired (7 d)</tr></thead><tbody id=builtin></tbody></table><p class=note>Built-in rules are part of the code and cannot be edited here. They always run. To change one, edit <code>rules.py</code>.</p></div>
+</main>
+<script>BenthamTheme.bind(document.getElementById('theme'));BenthamIcons.hydrate();</script>
+<script type=module src="/rules.js"></script>

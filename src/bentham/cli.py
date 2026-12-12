@@ -175,7 +175,8 @@ def enabled(settings: dict) -> bool:
 
 def apply_enable(settings: dict, port: int) -> tuple[dict, dict]:
     """Return (new settings, state to remember). Idempotent: our own entries are replaced, never duplicated."""
-    new, state = copy.deepcopy(settings), {"port": port, "env": {}}
+    new = copy.deepcopy(settings)
+    state: dict = {"port": port, "env": {}}
     hooks = new.setdefault("hooks", {})
     for ev in EVENTS:
         hooks[ev] = [e for e in hooks.get(ev, []) if not ours(e)] + [{"matcher": "", "hooks": [{"type": "command", "command": hook_command()}]}]
@@ -585,6 +586,7 @@ def main() -> None:
     """Entry point of the ``bentham`` command: parse arguments, apply flags, dispatch to a ``cmd_*`` function."""
     ap = argparse.ArgumentParser(prog="bentham", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--settings", type=Path, default=Path.home() / ".claude" / "settings.json", help="settings file to edit (default ~/.claude/settings.json)")
+    ap.add_argument("--version", action="version", version=f"bentham {__import__('bentham').__version__}")
     ap.add_argument("--docs", nargs="?", const="all", metavar="SECTION", help="print the documentation and exit ('list' shows the sections)")
     ap.add_argument("--config", type=Path, help=f"config file (default {config.config_path()}; optional)")
     ap.add_argument("--db", type=Path, help="SQLite database file (overrides BENTHAM_DB and the config file)")

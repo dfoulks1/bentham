@@ -2,7 +2,6 @@
 import os
 import subprocess
 import sys
-import textwrap
 
 import pytest
 
@@ -152,15 +151,28 @@ def test_docs_cli_prints_the_same_text():
 
 def test_every_public_python_name_has_a_docstring():
     import ast
-    import glob
+    from pathlib import Path
     missing = []
-    for f in glob.glob(os.path.join(os.path.dirname(docs.__file__), "**", "*.py"), recursive=True):
-        def walk(body, q=""):
-            for n in body:
-                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                    if not n.name.startswith("_") and not ast.get_docstring(n) and not q.count("."):  # top level and methods
-                        missing.append(os.path.basename(f) + ":" + q + n.name)
-                    if isinstance(n, ast.ClassDef):
-                        walk(n.body, q + n.name + ".")
-        walk(ast.parse(open(f).read()).body)
+
+    def walk(f, body, q=""):
+        for n in body:
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if not n.name.startswith("_") and not ast.get_docstring(n) and not q.count("."):  # top level and methods
+                    missing.append(f.name + ":" + q + n.name)
+                if isinstance(n, ast.ClassDef):
+                    walk(f, n.body, q + n.name + ".")
+
+    for f in Path(docs.__file__).parent.rglob("*.py"):
+        walk(f, ast.parse(f.read_text()).body)
     assert not missing, missing
+
+
+def test_site_nav_lists_every_page():
+    import re
+    from pathlib import Path
+    nav = set(re.findall(r":\s+(\S+)\.md\s*$", (Path(docs.__file__).parents[2] / "mkdocs.yml").read_text(), re.M)) - {"index"}
+    assert nav == set(docs.sections()), nav ^ set(docs.sections())  # a page missing from mkdocs.yml is on the site's disk but in no menu
+
+
+def test_sphinx_roles_become_plain_code():
+    assert docs.fmt_doc("See :func:`bentham.cli.main` and :data:`~x.OPTIONS`.") .strip() == "See `bentham.cli.main` and `x.OPTIONS`."

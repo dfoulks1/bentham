@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+import sqlite3
 import time
 from pathlib import Path
 
@@ -112,6 +113,7 @@ class Store:
         await self.conn.commit()
         if new:
             os.chmod(self.path, 0o600)  # events hold commands and paths
+        await self.reload_rules()
         return self
 
     async def close(self):
@@ -252,6 +254,109 @@ class Store:
         """Delete every event. The search index follows through triggers; layout and preferences are kept."""
         await queries.delete_all_events(self.conn)
         await self.conn.commit()
+
+    # ---- custom rules
+    async def reload_rules(self) -> None:
+        """Load the enabled custom rules into the rule context. Called on open and after every change, so edits are live at once."""
+        self.ctx["custom"] = [dict(r) for r in await many(queries.list_rules(self.conn)) if r["enabled"]]
+
+    async def rules_list(self) -> list[dict]:
+        """All custom rules, including disabled ones, oldest first."""
+        return [dict(r) for r in await many(queries.list_rules(self.conn))]
+
+    async def rule_add(self, d: dict) -> dict:
+        """Create a custom rule from user input.
+
+        Args:
+            d: Fields as for :func:`bentham.rules.clean_rule`.
+
+        Returns:
+            The stored rule, with its ``id``.
+
+        Raises:
+            ValueError: Invalid input, or the name is already used by another rule.
+        """
+        r = rules.clean_rule(d)
+        try:
+            rid = await queries.insert_rule(self.conn, **r, now=int(time.time() * 1000))
+        except sqlite3.IntegrityError:
+            raise ValueError(f"a rule named '{r['name']}' already exists") from None
+        await self.conn.commit()
+        await self.reload_rules()
+        return dict(await queries.get_rule(self.conn, id=rid))
+
+    async def rule_update(self, rid: int, d: dict) -> dict | None:
+        """Replace a custom rule's fields.
+
+        Args:
+            rid: The rule id.
+            d: Fields as for :func:`bentham.rules.clean_rule`.
+
+        Returns:
+            The updated rule, or ``None`` if there is no such id.
+
+        Raises:
+            ValueError: Invalid input, or the name belongs to another rule.
+        """
+        if not await queries.get_rule(self.conn, id=rid):
+            return None
+        r = rules.clean_rule(d)
+        try:
+            await queries.update_rule(self.conn, id=rid, **r, now=int(time.time() * 1000))
+        except sqlite3.IntegrityError:
+            raise ValueError(f"a rule named '{r['name']}' already exists") from None
+        await self.conn.commit()
+        await self.reload_rules()
+        return dict(await queries.get_rule(self.conn, id=rid))
+
+    async def rule_delete(self, rid: int) -> bool:
+        """Delete a custom rule. Its past alerts stay in the history. Returns whether a rule was deleted."""
+        found = bool(await queries.get_rule(self.conn, id=rid))
+        await queries.delete_rule(self.conn, id=rid)
+        await self.conn.commit()
+        await self.reload_rules()
+        return found
+
+    async def rule_hits(self, since: int) -> dict:
+        """How often each rule fired since a time.
+
+        Args:
+            since: Epoch milliseconds.
+
+        Returns:
+            ``{rule_name: {count, last}}``; custom rules appear as ``custom:<name>``.
+        """
+        return {r["rule"]: {"count": r["c"], "last": r["last"]} for r in await many(queries.rule_hits(self.conn, since=since))}
+
+    async def rule_try(self, d: dict, sample: dict | None = None, limit: int = 5000) -> dict:
+        """Try a rule before saving it: against one sample tool call, and against recent history.
+
+        Args:
+            d: The rule, as for :func:`bentham.rules.clean_rule` (it is validated but not stored).
+            sample: Optional ``{"tool", "command", "file_path"}`` to test directly.
+            limit: How many of the newest tool calls to scan.
+
+        Returns:
+            ``{"sample": bool | None, "scanned": int, "matches": int, "examples": [{n, tool, subject}, ...]}``
+            with up to five examples.
+
+        Raises:
+            ValueError: The rule is invalid.
+        """
+        r = {**rules.clean_rule(d), "enabled": 1}
+        out: dict = {"sample": None, "scanned": 0, "matches": 0, "examples": []}
+        if sample:
+            inp = {k: sample[k] for k in ("command", "file_path") if sample.get(k)}
+            out["sample"] = rules.evaluate(r, {"tool": sample.get("tool") or ("Bash" if sample.get("command") else "Edit"), "input": inp}) is not None
+        for row in await many(queries.recent_tool_events(self.conn, limit=limit)):
+            ev = json.loads(row["data"])
+            out["scanned"] += 1
+            subject = rules.evaluate(r, ev)
+            if subject is not None:
+                out["matches"] += 1
+                if len(out["examples"]) < 5:
+                    out["examples"].append({"n": row["n"], "tool": ev.get("tool"), "subject": subject[:200]})
+        return out
 
     # ---- layout
     async def layout(self) -> list[dict]:

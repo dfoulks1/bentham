@@ -9,3 +9,7 @@ dist/
 spool.jsonl
 .env
 .bower/
+.venv-qa/
+.site-src/
+.ruff_cache/
+.mypy_cache/
